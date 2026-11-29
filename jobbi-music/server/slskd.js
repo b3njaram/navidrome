@@ -100,12 +100,12 @@ export async function searchSlskd({url,key,query,searchTimeoutMs=18000,onProgres
     }
     const normalized=normalizeSlskdResponses([...responses.values()],query);
     return {...normalized,source:'slskd',searchId:id,elapsedMs:Date.now()-startedAt,
-      diagnostics:{peersResponded:responses.size,rawPeerResponses:rawPeerCount,
+      diagnostics:{peersResponded:responses.size,rawPeerResponses:rawPeerCount,searchCompleted:complete(state),
         connectionNote:responses.size?'Peer responses received':
-          'Connected to the Soulseek server does not guarantee responding peers; check slskd distributed network and TCP listen port (usually 50300).'},
+          'Server login does not guarantee peer reachability; verify the distributed network and configured TCP listener.'},
       message:normalized.total?'':responses.size?
         "Peers answered, but none returned supported audio files. Try a different query.":
-        "No Soulseek peers answered this search. Check the NAS slskd listening port 50300 and distributed network settings; Invidious results appear below when available."};
+        "No Soulseek peers responded within this search window. Check slskd distributed networking and peer reachability; Invidious results appear below when available."};
   } finally {
     // Remove only the transient search started by this request.
     jsonRequest(`${base}/api/v0/searches/${encodeURIComponent(id)}`,{method:'DELETE',key,timeout:3000}).catch(()=>{});
@@ -115,5 +115,6 @@ export async function slskdConnection({url,key}){
   const base=url.replace(/\/$/,'');
   const server=await jsonRequest(`${base}/api/v0/server`,{key,timeout:4500});
   return {serverConnected:Boolean(first(server.isConnected,server.connected,lower(server.state)==='connected')),
+    serverLoggedIn:typeof server.isLoggedIn==='boolean'?server.isLoggedIn:null,
     state:first(server.state,server.status,'unknown')};
 }

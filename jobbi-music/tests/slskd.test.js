@@ -65,10 +65,18 @@ test('slskd connection checks keep keys and backend details private',async()=>{
     const x=await slskdConnection({url,key:'test-key'});
     assert.equal(x.serverConnected,true);
     assert.equal(x.state,'Connected');
+    assert.equal(x.serverLoggedIn,null);
   });
 });
 test('slskd errors are explicit rather than disguised as no search results',async()=>{
   await mockSlskd((req,res)=>json(res,{error:'Unauthorized'},401),async url=>{
     await assert.rejects(searchSlskd({url,key:'wrong-key',query:'Kino'}),/API key/);
+  });
+});
+
+test('slskd login status is distinct from transport connectivity',async()=>{
+  await mockSlskd((req,res)=>json(res,{isConnected:true,isLoggedIn:false,state:'Connected'}),async url=>{
+    const x=await slskdConnection({url,key:'test-key'});
+    assert.equal(x.serverConnected,true);assert.equal(x.serverLoggedIn,false);
   });
 });
