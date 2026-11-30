@@ -81,7 +81,7 @@ export default function SocialSpace({api,user,playTracks,onSave,nativePlaylists=
       if(!navigator.clipboard?.writeText)throw new Error('Clipboard unavailable');
       await navigator.clipboard.writeText(url.toString());
       setNotice('Playlist link copied. Private playlists still require an invitation.');
-    }catch{window.prompt('Copy your playlist link:',url.toString())}
+    }catch{window.prompt(trUi("Copy your playlist link:"),url.toString())}
   };
   const act=fn=>handle(async()=>{await fn();await refresh()});
   const searchPeople=()=>handle(async()=>{
@@ -92,7 +92,7 @@ export default function SocialSpace({api,user,playTracks,onSave,nativePlaylists=
   });
   const sendRequest=name=>act(async()=>{await post('/friends/request',{username:name});setNotice('Friend request sent')});
   const answer=(name,accept)=>act(async()=>{await post('/friends/'+encodeURIComponent(name)+'/respond',{accept});setNotice(accept?'Friend added':'Request declined')});
-  const unfriend=name=>{if(!window.confirm('Remove this friend and revoke your shared playlist access?'))return;
+  const unfriend=name=>{if(!window.confirm(trUi("Remove this friend and revoke your shared playlist access?")))return;
     act(async()=>{await remove('/friends/'+encodeURIComponent(name));setNotice('Friend removed')})};
   const addCreationInvite=()=>{
     const name=createInviteName.trim().toLowerCase();
@@ -129,7 +129,7 @@ export default function SocialSpace({api,user,playTracks,onSave,nativePlaylists=
     await patch('/playlists/'+p.id,{visibility,title:p.title,description:p.description});
     await loadPlaylist(p.id);setNotice('Playlist settings saved');
   });
-  const deletePlaylist=()=>{if(!playlist||!window.confirm('Delete this shared playlist? Your original songs are not deleted.'))return;
+  const deletePlaylist=()=>{if(!playlist||!window.confirm(trUi("Delete this shared playlist? Your original songs are not deleted.")))return;
     act(async()=>{await remove('/playlists/'+playlist.playlist.id);setPlaylist(null);setCurrentId(null);setTab('playlists')})};
   const share=()=>act(async()=>{
     if(!shareName.trim()||!playlist)return;
@@ -183,7 +183,7 @@ export default function SocialSpace({api,user,playTracks,onSave,nativePlaylists=
   };
   const removeAvatar=()=>act(async()=>{await remove('/me/avatar');setAvatarVersion(Date.now());await refresh();await openProfile(user.username);onProfileUpdate()});
   const contribute=()=>act(async()=>{const r=await post('/blend/picks',{});setNotice('Shared '+r.contributed+' favorite tracks for your opt-in blends')});
-  const optOut=()=>{if(!window.confirm('Stop sharing favorites for blends? Existing blends you participate in will be deleted.'))return;
+  const optOut=()=>{if(!window.confirm(trUi("Stop sharing favorites for blends? Existing blends you participate in will be deleted.")))return;
     act(async()=>{await remove('/blend/picks');setNotice('Blend sharing disabled')})};
   const makeBlend=()=>act(async()=>{
     const r=await post('/blends',{username:blendFriend});
@@ -211,8 +211,8 @@ export default function SocialSpace({api,user,playTracks,onSave,nativePlaylists=
         <button key={id} className={tab===id||tab==='playlist'&&id==='playlists'?'active':''}
           onClick={()=>id==='profile'?openProfile(user.username):(setTab(id),setCurrentId(null))}><Icon size={16}/>{label}{id==='friends'&&(overview?.incoming?.length||0)+(overview?.playlistInvitations?.length||0)>0&&<span className="social-count">{(overview?.incoming?.length||0)+(overview?.playlistInvitations?.length||0)}</span>}</button>)}
     </div>
-    {error&&<div className="social-alert" role="alert"><X size={17}/>{error}<button onClick={()=>setError('')} aria-label={trUi("Dismiss")}><X size={15}/></button></div>}
-    {notice&&<div className="social-good" role="status"><Check size={17}/>{notice}</div>}
+    {error&&<div className="social-alert" role="alert"><X size={17}/>{trUi(error)}<button onClick={()=>setError('')} aria-label={trUi("Dismiss")}><X size={15}/></button></div>}
+    {notice&&<div className="social-good" role="status"><Check size={17}/>{trUi(notice)}</div>}
     {!overview&&<div className="social-loading"><RefreshCw size={20}/> {trUi("Loading community…")}</div>}
 
     {tab==='discover'&&overview&&<div className="social-columns">
@@ -251,7 +251,7 @@ export default function SocialSpace({api,user,playTracks,onSave,nativePlaylists=
       <div className="social-card">
         <CardTitle icon={UserPlus} title={trUi("Playlist invitations")} subtitle={trUi("Accept a collaboration invitation to start adding songs")}/>
         {overview.playlistInvitations?.length?overview.playlistInvitations.map(invite=><div className="social-invitation" key={invite.id}>
-          <div><strong>{invite.title}</strong><small>Invited by @{invite.sender} · {invite.can_edit?'Can add and remove tracks':'Listen-only access'}</small></div>
+          <div><strong>{invite.title}</strong><small>Invited by @{invite.sender} · {trUi(invite.can_edit?"Can add and remove tracks":"Listen-only access")}</small></div>
           <div className="social-invite-actions"><button className="social-outline" disabled={busy} onClick={()=>respondInvite(invite.id,false)}><X size={15}/> {trUi("Decline")}</button><button className="social-primary" disabled={busy} onClick={()=>respondInvite(invite.id,true)}><Check size={15}/> {trUi("Accept")}</button></div>
         </div>):<p className="social-empty">{trUi("No playlist invitations yet.")}</p>}
       </div>
@@ -267,7 +267,7 @@ export default function SocialSpace({api,user,playTracks,onSave,nativePlaylists=
     {tab==='playlists'&&overview&&<div>
       {!!overview.playlistInvitations?.length&&<section className="social-card social-playlist-inbox"><CardTitle icon={UserPlus} title={trUi("You're invited to collaborate")} subtitle={trUi("Accept to start creating playlists together")}/>
         {overview.playlistInvitations.map(invite=><div className="social-invitation" key={invite.id}>
-          <div><strong>{invite.title}</strong><small>From @{invite.sender} · {invite.can_edit?'Can add/remove songs':'Listen only'}</small></div>
+          <div><strong>{invite.title}</strong><small>From @{invite.sender} · {trUi(invite.can_edit?"Can add/remove songs":"Listen only")}</small></div>
           <div className="social-invite-actions"><button className="social-outline" disabled={busy} onClick={()=>respondInvite(invite.id,false)}><X size={15}/> {trUi("Decline")}</button><button className="social-primary" disabled={busy} onClick={()=>respondInvite(invite.id,true)}><Check size={15}/> {trUi("Accept")}</button></div>
         </div>)}
       </section>}
@@ -278,13 +278,12 @@ export default function SocialSpace({api,user,playTracks,onSave,nativePlaylists=
             <label>{trUi("Description")}<textarea rows={2} maxLength={300} value={createForm.description} onChange={e=>setCreateForm(p=>({...p,description:e.target.value}))} placeholder={trUi("A little something about this mix")}/></label>
             <label>{trUi("Visibility")}<select value={createForm.visibility} onChange={e=>setCreateForm(p=>({...p,visibility:e.target.value}))}><option value="private">{trUi("Private — only me and accepted collaborators")}</option><option value="public">{trUi("Public — all signed-in users")}</option></select></label>
             <div className="social-collaborator-compose">
-              <label>Invite a collaborator (optional)
-                <input list="jobbi-friend-suggestions" aria-label={trUi("Invite collaborator username")} value={createInviteName} onChange={e=>setCreateInviteName(e.target.value)} placeholder={trUi("Their Jobbi Music username")} maxLength={80}/>
+              <label>{trUi("Invite a collaborator (optional)")}<input list="jobbi-friend-suggestions" aria-label={trUi("Invite collaborator username")} value={createInviteName} onChange={e=>setCreateInviteName(e.target.value)} placeholder={trUi("Their Jobbi Music username")} maxLength={80}/>
               </label>
               <datalist id="jobbi-friend-suggestions">{friends.map(f=><option key={f.username} value={f.username}>{f.display_name}</option>)}</datalist>
               <label className="social-checkbox"><input type="checkbox" checked={createInviteEdit} onChange={e=>setCreateInviteEdit(e.target.checked)}/> {trUi("Allow this person to add and remove tracks")}</label>
               <button className="social-outline" type="button" onClick={addCreationInvite} disabled={busy||!createInviteName.trim()}><UserPlus size={16}/> {trUi("Add to invitation list")}</button>
-              {createInvites.length>0&&<div className="social-pending-invites" aria-label={trUi("People to invite")}>{createInvites.map(entry=><span className="social-invite-chip" key={entry.username}>@{entry.username} · {entry.canEdit?'Can edit':'Listen only'}<button type="button" aria-label={'Remove invitation for '+entry.username} onClick={()=>setCreateInvites(all=>all.filter(i=>i.username!==entry.username))}><X size={15}/></button></span>)}</div>}
+              {createInvites.length>0&&<div className="social-pending-invites" aria-label={trUi("People to invite")}>{createInvites.map(entry=><span className="social-invite-chip" key={entry.username}>@{entry.username} · {trUi(entry.canEdit?"Can edit":"Listen only")}<button type="button" aria-label={'Remove invitation for '+entry.username} onClick={()=>setCreateInvites(all=>all.filter(i=>i.username!==entry.username))}><X size={15}/></button></span>)}</div>}
               <p className="social-secondary">{trUi("You can invite multiple people. Invitations are private and require each person to accept before they join.")}</p>
             </div>
             <button className="social-primary" disabled={busy} type="submit"><Plus size={17}/> Create playlist{createInvites.length?' & send invitations':''}</button>
@@ -310,7 +309,7 @@ export default function SocialSpace({api,user,playTracks,onSave,nativePlaylists=
       <div className="social-card"><CardTitle icon={Sparkles} title={trUi("Your blend preferences")} subtitle={trUi("Blend only the favorites you explicitly choose to share")}/>
         <p className="social-secondary">{trUi("A blend alternates favorites from two accepted friends. You control whether your favorites are available for blending.")}</p>
         <div className="social-permission">{mine.blend_opt_in?<><Check size={19}/> {trUi("Favorite sharing is enabled")}</>:<><LockKeyhole size={19}/> {trUi("Favorite sharing is off")}</>}</div>
-        <button className="social-primary" disabled={busy} onClick={contribute}><RefreshCw size={16}/> {mine.blend_opt_in?'Refresh my favorite picks':'Share my favorites for blends'}</button>
+        <button className="social-primary" disabled={busy} onClick={contribute}><RefreshCw size={16}/> {trUi(mine.blend_opt_in?"Refresh my favorite picks":"Share my favorites for blends")}</button>
         {mine.blend_opt_in&&<button className="social-outline" disabled={busy} onClick={optOut}>{trUi("Opt out and remove my blends")}</button>}
       </div>
       <div className="social-card"><CardTitle icon={Heart} title={trUi("Create a two-person blend")} subtitle={trUi("Both friends must opt in first")}/>
@@ -350,7 +349,7 @@ export default function SocialSpace({api,user,playTracks,onSave,nativePlaylists=
       <button className="social-back" onClick={()=>{setTab('playlists');setCurrentId(null)}}><ArrowLeft size={17}/> {trUi("All social playlists")}</button>
       {!playlist&&<div className="social-loading">{trUi("Loading playlist…")}</div>}
       {playlist&&<><div className="social-detailhero"><span className="social-playlist-icon"><ListMusic size={39}/></span>
-        <div><div className="eyebrow">{playlist.playlist.kind==='blend'?'PRIVATE BLEND':playlist.playlist.visibility==='public'?'PUBLIC PLAYLIST':'PRIVATE PLAYLIST'}</div>
+        <div><div className="eyebrow">{trUi(playlist.playlist.kind==='blend'?'PRIVATE BLEND':playlist.playlist.visibility==='public'?'PUBLIC PLAYLIST':'PRIVATE PLAYLIST')}</div>
           <h2>{playlist.playlist.title}</h2><p>{playlist.playlist.description||'Music to share.'}</p><small>Created by @{playlist.playlist.owner} · {playlist.tracks.length} tracks</small></div>
         <button className="social-primary" disabled={!playlist.tracks.length} onClick={()=>playTracks(playlist.tracks.map(t=>({...t,id:t.track_id})),0)}><Play size={18} fill="currentColor"/> {trUi("Play all")}</button></div>
         <div className="social-link-actions"><button className="social-outline" onClick={copyPlaylistLink}><Share2 size={16}/> {trUi("Copy playlist link")}</button>{playlist.playlist.kind==='blend'&&<button className="social-outline" onClick={refreshBlend} disabled={busy}><RefreshCw size={16}/> {trUi("Refresh blend from current shared favorites")}</button>}</div>
@@ -371,7 +370,7 @@ export default function SocialSpace({api,user,playTracks,onSave,nativePlaylists=
           <div className="social-card">
             <CardTitle icon={ShieldCheck} title={trUi("Sharing & collaborators")} subtitle={trUi("Only invited friends can edit")}/>
             <div className="social-privacy"><span>{playlist.playlist.visibility==='public'?<Globe2 size={19}/>:<LockKeyhole size={19}/>}
-              {playlist.playlist.visibility==='public'?'Public to signed-in users':'Private to owner and invited users'}</span></div>
+              {trUi(playlist.playlist.visibility==='public'?"Public to signed-in users":"Private to owner and invited users")}</span></div>
             {owner&&<><div className="social-form">
               <label>{trUi("Playlist name")}<input maxLength={100} value={playlist.playlist.title} onChange={e=>setPlaylist(p=>({...p,playlist:{...p.playlist,title:e.target.value}}))}/></label>
               <label>{trUi("Description")}<textarea rows={2} maxLength={300} value={playlist.playlist.description} onChange={e=>setPlaylist(p=>({...p,playlist:{...p.playlist,description:e.target.value}}))}/></label>
@@ -380,9 +379,9 @@ export default function SocialSpace({api,user,playTracks,onSave,nativePlaylists=
               <button className="social-primary" disabled={busy} onClick={savePlaylist}><Check size={15}/> {trUi("Save playlist")}</button>
             </div><div className="social-divider"/></>}
             {playlist.members?.map(m=><div className="social-person" key={m.username}>
-              {avatar({username:m.username})}<div><strong>@{m.username}</strong><small>{m.can_edit?'Can edit':'Can listen'}</small></div>
+              {avatar({username:m.username})}<div><strong>@{m.username}</strong><small>{trUi(m.can_edit?"Can edit":"Can listen")}</small></div>
               {owner&&playlist.playlist.kind!=='blend'&&<div className="social-member-actions">
-                <button className="social-outline" disabled={busy} onClick={()=>updateCollaborator(m.username,!m.can_edit)}><Settings2 size={14}/> {m.can_edit?'Set listen only':'Allow editing'}</button>
+                <button className="social-outline" disabled={busy} onClick={()=>updateCollaborator(m.username,!m.can_edit)}><Settings2 size={14}/> {trUi(m.can_edit?"Set listen only":"Allow editing")}</button>
                 <button className="social-icon" title={trUi("Remove access")} disabled={busy} onClick={()=>revoke(m.username)}><X size={16}/></button>
               </div>}
             </div>)}
@@ -396,7 +395,7 @@ export default function SocialSpace({api,user,playTracks,onSave,nativePlaylists=
             {owner&&!!playlist.pendingInvitations?.length&&<div className="social-pending-section">
               <h3 className="social-subtitle">{trUi("Pending invitations")}</h3>
               {playlist.pendingInvitations.map(i=><div className="social-invitation" key={i.id}>
-                <div><strong>@{i.recipient}</strong><small>{i.can_edit?'Can edit':'Listen only'} · Waiting for response</small></div>
+                <div><strong>@{i.recipient}</strong><small>{trUi(i.can_edit?"Can edit":"Listen only")} · Waiting for response</small></div>
                 <button className="social-outline" disabled={busy} onClick={()=>cancelInvite(i.recipient)}><X size={15}/> {trUi("Cancel")}</button>
               </div>)}
             </div>}

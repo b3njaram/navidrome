@@ -28,8 +28,7 @@ function DownloadReport({collections}){
     setTimeout(()=>URL.revokeObjectURL(url),4000);
   };
   return <button className="playlist-tool-button" type="button" onClick={save}>
-    <Download size={16}/> Export detailed report
-  </button>;
+    <Download size={16}/>{trUi("Export detailed report")}</button>;
 }
 /**
  * Client-side, resumable personal library migration. All account passwords
@@ -109,7 +108,7 @@ export default function PlaylistTransfer({api,onLibrary,user}){
       if(file.size>8_000_000)throw new Error('The metadata export must be below 8 MB.');
       const original=await file.text();
       const parsed=parseCollectionManifest(original,file.name);
-      if(stateRef.current.length&&!window.confirm('Replace the saved import progress in this browser with this new export?'))return;
+      if(stateRef.current.length&&!window.confirm(trUi("Replace the saved import progress in this browser with this new export?")))return;
       persist(parsed.collections.map(c=>({...c,destinationId:null,
         tracks:c.tracks.map(t=>({status:'unsearched',note:'',...t}))})));
       setSelected(parsed.collections[0]?.id||'');
@@ -464,7 +463,7 @@ export default function PlaylistTransfer({api,onLibrary,user}){
     return ()=>clearInterval(timer);
   },[storageKey]);
   const clear=()=>{
-    if(!window.confirm('Clear your saved migration data in this browser? It will not delete playlists or favorites already imported to Navidrome.'))return;
+    if(!window.confirm(trUi("Clear your saved migration data in this browser? It will not delete playlists or favorites already imported to Navidrome.")))return;
     queryCache.current.clear();matchCache.current.clear();setAutoResume(null);persist([]);setSelected('');
     setNotice('Cleared browser progress. Previously imported music remains untouched.');
   };
@@ -485,10 +484,7 @@ export default function PlaylistTransfer({api,onLibrary,user}){
     <div className="page-title">
       <div className="eyebrow">{trUi("YOUR MUSIC, YOUR COLLECTIONS")}</div>
       <h1>{trUi("Bring your music")}<span className="spark-dot">.</span></h1>
-      <p>Move Spotify or Apple Music playlists and favorites into Jobbi Music.
-        Songs already on your NAS are added immediately. Missing tracks are searched
-        on Soulseek (FLAC first, then MP3), then Invidious for a verified video.
-        When you authorize downloading, matched audio is queued on your NAS.</p>
+      <p>{trUi("Move Spotify or Apple Music playlists and favorites into Jobbi Music. Songs already on your NAS are added immediately. Missing tracks are searched on Soulseek (FLAC first, then MP3), then Invidious for a verified video. When you authorize downloading, matched audio is queued on your NAS.")}</p>
     </div>
     <div className="transfer-grid">
       <div className="transfer-card">
@@ -512,10 +508,7 @@ export default function PlaylistTransfer({api,onLibrary,user}){
           <a className="playlist-tool-button" href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer">{trUi("Open Spotify")}</a>
           <a className="playlist-tool-button" href="https://music.apple.com/" target="_blank" rel="noopener noreferrer">{trUi("Open Apple Music")}</a>
         </div>
-        <p className="transfer-help">Capture each playlist and Liked/Favorite Songs, then select “Download all as JSON.”
-          You log in only on the provider’s website. No passwords, audio files,
-          or cookies enter your export. Use exporter v1.3.0 with Violentmonkey or Tampermonkey on desktop. Reinstall if an earlier version is already installed. Browser-layout changes can cause incomplete captures;
-          check the track counts before importing. Desktop browsers work best.</p>
+        <p className="transfer-help">{trUi("Capture each playlist and Liked/Favorite Songs, then select “Download all as JSON.” You log in only on the provider’s website. No passwords, audio files, or cookies enter your export. Use exporter v1.3.0 with Violentmonkey or Tampermonkey on desktop. Reinstall if an earlier version is already installed. Browser-layout changes can cause incomplete captures; check the track counts before importing. Desktop browsers work best.")}</p>
       </div>
       <div className="transfer-card">
         <h2><ShieldCheck size={20}/> {trUi("Upload your collection file")}</h2>
@@ -531,16 +524,16 @@ export default function PlaylistTransfer({api,onLibrary,user}){
         <p className="transfer-help">{trUi("Matching your existing library never needs this authorization. Jobbi Music no longer limits search requests. NAS storage safety checks and source availability still apply. Provider subscriptions do not grant rights to copy their protected recordings.")}</p>
       </div>
     </div>
-    {error&&<p className="inline-error" role="alert">{error}</p>}
+    {error&&<p className="inline-error" role="alert">{trUi(error)}</p>}
     {autoResume&&<p className="import-notice" role="status">Automatic search retry scheduled for {new Date(autoResume.until).toLocaleTimeString()}. You can cancel it below. Leave this page open to continue automatically.</p>}
-    {notice&&<p className="import-notice">{notice}</p>}
+    {notice&&<p className="import-notice">{trUi(notice)}</p>}
     <div className="transfer-card" aria-label={trUi("Saved NAS collection imports")}>
       <div className="playlist-tools-row">
         <h2><Music2 size={20}/> {trUi("Saved NAS imports")}</h2>
         <button type="button" className="playlist-tool-button" disabled={savedBusy}
           onClick={()=>refreshSavedJobs()}><RefreshCw size={16}/> {trUi("Refresh")}</button>
       </div>
-      <p className="transfer-help">Your uploaded JSON and song-by-song progress are stored on the NAS. Imports run independently from this tab and appear in the Android and iPhone apps. If the NAS restarts, sign in again to resume securely.</p>
+      <p className="transfer-help">{trUi("Your uploaded JSON and song-by-song progress are stored on the NAS. Imports run independently from this tab and appear in the Android and iPhone apps. If the NAS restarts, sign in again to resume securely.")}</p>
       {savedJobs.length===0&&<p className="transfer-help">{trUi("Upload a collection to create a background job.")}</p>}
       {savedJobs.map(job=><div className="transfer-row" key={job.id}>
         <div>
@@ -552,15 +545,12 @@ export default function PlaylistTransfer({api,onLibrary,user}){
           <progress value={job.completed} max={Math.max(1,job.total)}
             aria-label={'Songs actually added for '+job.filename}/>
           <span className="transfer-status">{job.message}</span>
-          {job.queued>0&&<p className="transfer-help">
-            Queued does not mean currently downloading. If the count has stopped
-            changing, inspect actual transfers before retrying anything.
-          </p>}
+          {job.queued>0&&<p className="transfer-help">{trUi("Queued does not mean currently downloading. If the count has stopped changing, inspect actual transfers before retrying anything.")}</p>}
           <button type="button" className="playlist-tool-button"
             disabled={transferCheckBusy===job.id}
             onClick={()=>checkSavedTransfers(job.id)}>
             <RefreshCw size={16}/>
-            {transferCheckBusy===job.id?'Checking downloader…':'Inspect actual transfers'}
+            {trUi(transferCheckBusy===job.id?"Checking downloader…":"Inspect actual transfers")}
           </button>
           {transferChecks[job.id]&&<div className="transfer-card"
             aria-label={'Actual transfer status for '+job.filename}>
@@ -581,8 +571,7 @@ export default function PlaylistTransfer({api,onLibrary,user}){
                   {' · '}<b>{transferChecks[job.id].counts.failed}</b> failed
                   {' · '}<b>{transferChecks[job.id].counts.unconfirmed}</b> unconfirmed
                   {' · '}<b>{transferChecks[job.id].counts.unknown}</b> unknown
-                  {' · '}<b>{transferChecks[job.id].counts.otherSource}</b> alternative source
-                </p>
+                  {' · '}<b>{transferChecks[job.id].counts.otherSource}</b>{trUi("alternative source")}</p>
                 {transferChecks[job.id].fallback&&
                   <div className="transfer-card">
                     <strong>{trUi("Invidious fallback recordings")}</strong>
@@ -605,21 +594,14 @@ export default function PlaylistTransfer({api,onLibrary,user}){
                       {' · '}<b>{transferChecks[job.id].fallback.counts.interrupted}</b> interrupted
                       {' · '}<b>{transferChecks[job.id].fallback.counts.missing}</b> completed but file missing
                       {' · '}<b>{transferChecks[job.id].fallback.counts.unconfirmed}</b> unconfirmed
-                      {' · '}<b>{transferChecks[job.id].fallback.counts.unknown}</b> no import record
-                    </p>}
-                    <p className="transfer-help">
-                      MP3 files still need correct tags and Navidrome indexing.
-                      Jobbi repairs known metadata mismatches without downloading duplicates.
-                    </p>
+                      {' · '}<b>{transferChecks[job.id].fallback.counts.unknown}</b>{trUi("no import record")}</p>}
+                    <p className="transfer-help">{trUi("MP3 files still need correct tags and Navidrome indexing. Jobbi repairs known metadata mismatches without downloading duplicates.")}</p>
                     {transferChecks[job.id].fallback.examples?.slice(0,6).map((entry,i)=>
                       <div className="transfer-status" key={i}>
                         {entry.title} — {entry.artist}: {entry.stage}
                       </div>)}
                   </div>}
-                <p className="transfer-help">
-                  Missing transfers are unconfirmed—not proof of failure. This
-                  check never cancels, duplicates, or deletes an import.
-                </p>
+                <p className="transfer-help">{trUi("Missing transfers are unconfirmed—not proof of failure. This check never cancels, duplicates, or deletes an import.")}</p>
                 {transferChecks[job.id].examples?.slice(0,8).map((entry,i)=>
                   <div className="transfer-status" key={i}>
                     {entry.title} — {entry.artist}: {entry.reason}
@@ -646,7 +628,7 @@ export default function PlaylistTransfer({api,onLibrary,user}){
             </button>}
           {job.status!=='cancelled'&&job.status!=='finished'&&
             <button className="playlist-tool-button" type="button" disabled={savedBusy}
-              onClick={()=>window.confirm('Cancel this NAS import? Your source JSON remains available.')&&
+              onClick={()=>window.confirm(trUi("Cancel this NAS import? Your source JSON remains available."))&&
                 controlSavedJob(job.id,'cancel')}>{trUi("Cancel")}</button>}
         </div>
       </div>)}
@@ -667,7 +649,7 @@ export default function PlaylistTransfer({api,onLibrary,user}){
       </div>
       {current&&<div className="transfer-main">
         <h2>{current.kind==='favorites'?<Heart size={19}/>:<Music2 size={19}/>}
-          {current.kind==='favorites'?'Import into Jobbi Favorites':current.name}</h2>
+          {current.kind==='favorites'?trUi('Import into Jobbi Favorites'):current.name}</h2>
         <p className="transfer-help">{current.kind==='favorites'
           ?'Each confirmed song gets a heart, not a new playlist.'
           :'Create or populate its own Navidrome playlist. Songs are added as they become available.'}
@@ -680,7 +662,7 @@ export default function PlaylistTransfer({api,onLibrary,user}){
           <span><b>{(totals?.review||0)+(totals?.failed||0)}</b> {trUi("review / failed")}</span>
           <span><b>{totals?.unsearched||0}</b> {trUi("not checked")}</span>
         </div>
-        {activeSavedJob&&<p className="transfer-help">The NAS background worker controls this import. Use the saved-job controls above; browser-only search buttons are disabled to avoid duplicate downloads.</p>}
+        {activeSavedJob&&<p className="transfer-help">{trUi("The NAS background worker controls this import. Use the saved-job controls above; browser-only search buttons are disabled to avoid duplicate downloads.")}</p>}
         <div className="transfer-controls" style={activeSavedJob?{display:'none'}:undefined}>
           <button type="button" className="primary" disabled={working||Boolean(autoResume)||!totals?.unsearched}
             onClick={()=>run({all:false,autoQueue:authorized})}>{working?<LoaderCircle size={17}/>:<Search size={17}/>}
@@ -693,8 +675,7 @@ export default function PlaylistTransfer({api,onLibrary,user}){
             <Pause size={16}/> {trUi("Stop after current song")}</button>
            {autoResume&&<button type="button" className="playlist-tool-button"
              onClick={()=>setAutoResume(null)}>
-             <Pause size={16}/> Cancel scheduled retry
-           </button>}
+             <Pause size={16}/>{trUi("Cancel scheduled retry")}</button>}
           <button type="button" className="playlist-tool-button"
             disabled={!authorized||working||!candidates.length}
             onClick={async()=>{
@@ -737,7 +718,7 @@ export default function PlaylistTransfer({api,onLibrary,user}){
                 <span className="transfer-status">{row.note||'Not searched yet'}</span>
               </div>
               {['added','hearted'].includes(row.status)?<span className="transfer-found">
-                <Check size={17}/>{row.status==='hearted'?'Favorited':'Added'}</span>:
+                <Check size={17}/>{trUi(row.status==='hearted'?"Favorited":"Added")}</span>:
                 row.status==='matched'?<button className="playlist-tool-button"
                   disabled={!authorized||working}
                   onClick={async()=>{setWorking(true);try{await queue(current,row)}
@@ -753,8 +734,7 @@ export default function PlaylistTransfer({api,onLibrary,user}){
     </>}
     {!collections.length&&<div className="transfer-empty">
       <Music2 size={32}/><p>{trUi("Export a playlist or Liked Songs, then upload the JSON here.")}</p>
-      <p className="transfer-help">Your file preserves separate collection names, song order,
-        provider, and whether each collection belongs in Favorites.</p>
+      <p className="transfer-help">{trUi("Your file preserves separate collection names, song order, provider, and whether each collection belongs in Favorites.")}</p>
     </div>}
   </section>;
 }

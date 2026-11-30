@@ -49,7 +49,7 @@ export default function NowPlaying({
         <button className="immersive-top-button" aria-label={trUi("Track options")} aria-expanded={menuOpen} onClick={()=>setMenuOpen(v=>!v)}><MoreHorizontal size={25}/></button>
       </header>
       {menuOpen&&<div className="immersive-actions-menu">
-        <button onClick={()=>{onFavorite();setMenuOpen(false)}}><Heart size={18}/> {favorited?'Remove favorite':'Add to favorites'}</button>
+        <button onClick={()=>{onFavorite();setMenuOpen(false)}}><Heart size={18}/> {trUi(favorited?"Remove favorite":"Add to favorites")}</button>
         <button onClick={()=>{onAdd();setMenuOpen(false)}}><Plus size={18}/> {trUi("Add to playlist")}</button>
         <button onClick={()=>{onPlayNext?.(track);setMenuOpen(false)}}><ListMusic size={18}/> {trUi("Play next")}</button>
         <button onClick={()=>{onAddToQueue?.(track);setMenuOpen(false)}}><ListMusic size={18}/> {trUi("Add to queue")}</button>
@@ -71,13 +71,13 @@ export default function NowPlaying({
           </div>
           <div className="immersive-track-head">
             <div className="immersive-title"><h2 title={track.title}>{track.title||'Unknown track'}</h2><button className="immersive-artist-link" title={trUi("More songs by this artist")} onClick={onArtist}>{track.artist||'Unknown artist'}</button></div>
-            <button className={`immersive-like ${favorited?'hearted':''}`} aria-label={favorited?'Remove favorite':'Add favorite'} onClick={onFavorite}><Heart size={24} fill={favorited?'currentColor':'none'}/></button>
+            <button className={`immersive-like ${favorited?'hearted':''}`} aria-label={trUi(favorited?"Remove favorite":"Add favorite")} onClick={onFavorite}><Heart size={24} fill={favorited?'currentColor':'none'}/></button>
           </div>
           <div className="immersive-seek"><input aria-label={trUi("Seek in song")} type="range" min="0" max={Math.max(length,1)} step=".1" value={cappedPosition(position,length)} style={{'--seek-progress':progressPercent(position,length)+'%'}} disabled={!length} onChange={e=>onSeek(Number(e.target.value))}/><div><span>{duration(position)}</span><span>-{duration(Math.max(0,length-position))}</span></div></div>
           <div className="immersive-controls">
             <button className={shuffle?'active':''} onClick={onShuffle} title={trUi("Shuffle")} aria-label={trUi("Shuffle")}><Shuffle size={19}/></button>
             <button onClick={onPrev} title={trUi("Previous")} aria-label={trUi("Previous song")}><SkipBack size={31} fill="currentColor"/></button>
-            <button className="immersive-main-play" onClick={onToggle} title={playing?'Pause':'Play'} aria-label={playing?'Pause':'Play'}>{playing?<Pause size={31} fill="currentColor"/>:<Play size={31} fill="currentColor"/>}</button>
+            <button className="immersive-main-play" onClick={onToggle} title={trUi(playing?"Pause":"Play")} aria-label={trUi(playing?"Pause":"Play")}>{playing?<Pause size={31} fill="currentColor"/>:<Play size={31} fill="currentColor"/>}</button>
             <button onClick={onNext} title={trUi("Next")} aria-label={trUi("Next song")}><SkipForward size={31} fill="currentColor"/></button>
             <button className={repeat?'active':''} onClick={onRepeat} title={trUi("Repeat")} aria-label={trUi("Repeat")}><Repeat2 size={20}/></button>
           </div>

@@ -61,7 +61,7 @@ function Login({onLogin}) {
   return <div className="login-page"><div className="login-orb orb-one"/><div className="login-orb orb-two"/>
     <header className="login-head"><div className="brand-symbol"><Waves size={21}/></div><strong>jobbi<span>music</span></strong><span className="private-tag">{trUi("YOUR PRIVATE MUSIC SPACE")}</span><LanguageToggle/></header>
     <main className="login-layout"><div className="login-promo"><div className="eyebrow"><Sparkles size={14}/> {trUi("THE MUSIC EXPERIENCE, REIMAGINED")}</div><h1>{trUi("Your music.")}<br/><em>{trUi("Beautifully")}</em>{trUi(" yours.")}</h1><p>{trUi("Every album, every memory, every favorite song. One gorgeous place to listen.")}</p><div className="login-disc"><div className="disc-center"><Music2 size={30}/></div></div></div>
-    <form className="login-card" onSubmit={submit}><div className="login-icon"><Headphones size={25}/></div><h2>{trUi("Welcome back")}</h2><p>{trUi("Sign in using your existing Navidrome account.")}</p><label>{trUi("Username")}<input autoComplete="username" value={username} onChange={e=>setUsername(e.target.value)} placeholder={trUi("Your username")} required/></label><label>{trUi("Password")}<input autoComplete="current-password" type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder={trUi("Your password")} required/></label>{error&&<div className="error-note">{error}</div>}<button className="primary wide" disabled={busy} type="submit">{busy?<LoaderCircle className="spin" size={18}/>:<Play size={17} fill="currentColor"/>} Sign in to Jobbi Music</button><small>{trUi("Secure connection to your personal music library.")}</small></form></main>
+    <form className="login-card" onSubmit={submit}><div className="login-icon"><Headphones size={25}/></div><h2>{trUi("Welcome back")}</h2><p>{trUi("Sign in using your existing Navidrome account.")}</p><label>{trUi("Username")}<input autoComplete="username" value={username} onChange={e=>setUsername(e.target.value)} placeholder={trUi("Your username")} required/></label><label>{trUi("Password")}<input autoComplete="current-password" type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder={trUi("Your password")} required/></label>{error&&<div className="error-note">{trUi(error)}</div>}<button className="primary wide" disabled={busy} type="submit">{busy?<LoaderCircle className="spin" size={18}/>:<Play size={17} fill="currentColor"/>} Sign in to Jobbi Music</button><small>{trUi("Secure connection to your personal music library.")}</small></form></main>
   </div>;
 }
 const navs=[{id:'home',label:'Listen Now',icon:Home},{id:'search',label:'Discover',icon:Search},{id:'library',label:'Your Library',icon:Library},{id:'social',label:'Community',icon:UsersRound}];
@@ -106,7 +106,7 @@ function SongList({songs,onPlay,currentTrack,starred,onFavorite,onAdd,onRemove,o
   };
   return <div className="track-list">
     {onBulkAction&&<div className="selection-toolbar">
-      <button type="button" className="ghost-button" onClick={()=>{setSelecting(v=>!v);setSelected(new Set())}}>{selecting?'Done selecting':'Select songs'}</button>
+      <button type="button" className="ghost-button" onClick={()=>{setSelecting(v=>!v);setSelected(new Set())}}>{trUi(selecting?"Done selecting":"Select songs")}</button>
       {selecting&&<><span>{selected.size} of {rows.length} selected</span>
       <button type="button" onClick={()=>setSelected(new Set(rows.map((_,i)=>i)))}>{trUi("Select all")}</button>
       <button type="button" onClick={()=>setSelected(new Set())}>{trUi("Clear")}</button>
@@ -324,7 +324,7 @@ function NavidromeScanFeedback({scan}) {
       </span>
       <button type="button" className="ghost-button"
         onClick={()=>void scan.refresh()} disabled={checking}>
-        <RefreshCw size={14}/> {checking?'Checking…':'Check status'}
+        <RefreshCw size={14}/> {trUi(checking?"Checking…":"Check status")}
       </button>
     </div>
     <div className="library-scan-feedback-metrics">
@@ -334,12 +334,12 @@ function NavidromeScanFeedback({scan}) {
       {folders!==null&&<div><strong>{folders}</strong><span>{trUi("Folders processed")}</span></div>}
     </div>
     {requested&&<p>{trUi("Navidrome accepted the scan request, but a running scan has not been observed yet. An idle response alone does not prove it finished.")}</p>}
-    {completed&&<p>Navidrome changed from scanning to idle. The scan has finished; an indexed file is not necessarily a newly added Favorite.</p>}
+    {completed&&<p>{trUi("Navidrome changed from scanning to idle. The scan has finished; an indexed file is not necessarily a newly added Favorite.")}</p>}
     {scanType&&<p>Scan type: {scanType}.</p>}
-    {status?.error&&<p className="library-scan-feedback-error">Navidrome scan error: {status.error}</p>}
+    {status?.error&&<p className="library-scan-feedback-error">{trUi('Navidrome scan error:')} {trUi(status.error)}</p>}
     {active&&<p>{trUi("Live counts from Navidrome. The total number of files to check is not provided, so progress is not shown as a percentage.")}</p>}
     {!active&&!completed&&!requested&&!error&&<p>{trUi("No scan is running. Use Scan library above to request one.")}</p>}
-    {error&&<p className="library-scan-feedback-error">{error}. The previous counts may be stale.</p>}
+    {error&&<p className="library-scan-feedback-error">{trUi(error)}. {trUi('The previous counts may be stale.')}</p>}
     <p className="library-scan-feedback-fine">
       {lastScan?'Navidrome last scan: '+lastScan+' · ':''}
       {checkedAt?'Status checked: '+new Date(checkedAt).toLocaleTimeString():'Waiting for first status update'}
@@ -349,7 +349,7 @@ function NavidromeScanFeedback({scan}) {
 }
 
 function App() {
-  const {trUi}=useLanguage();
+  const {trUi,language}=useLanguage();
   const [mobileMore,setMobileMore]=useState(false);
   const [nowPlayingOpen,setNowPlayingOpen]=useState(false),[nowPlayingMode,setNowPlayingMode]=useState('artwork'),[lyricsLoading,setLyricsLoading]=useState(false);
   const [user,setUser]=useState(undefined),[page,setPage]=useState(()=>{const id=new URLSearchParams(window.location.search).get('community');return id&&/^[0-9a-f-]{36}$/i.test(id)?{id:'social',idValue:id}:{id:'home'}}),[home,setHome]=useState(null),[loading,setLoading]=useState(false),[detail,setDetail]=useState(null),[starred,setStarred]=useState(new Set());
@@ -892,8 +892,8 @@ function App() {
       await refreshPlaylists();
     }catch(e){setError(e.message)}
   };
-  const renamePlaylist=async id=>{const name=window.prompt('New playlist name:',detail?.name||'');if(name===null)return;setError('');try{const r=await api(`/api/playlists/${encodeURIComponent(id)}`,{method:'PATCH',body:JSON.stringify({name})});setDetail(r.playlist);await refreshPlaylists();}catch(e){setError(e.message)}};
-  const deletePlaylist=async id=>{if(!window.confirm('Delete this playlist? Songs in your music library will not be deleted.'))return;setError('');try{await api(`/api/playlists/${encodeURIComponent(id)}`,{method:'DELETE'});await refreshPlaylists();setPage({id:'library'});}catch(e){setError(e.message)}};
+  const renamePlaylist=async id=>{const name=window.prompt(trUi("New playlist name:"),detail?.name||'');if(name===null)return;setError('');try{const r=await api(`/api/playlists/${encodeURIComponent(id)}`,{method:'PATCH',body:JSON.stringify({name})});setDetail(r.playlist);await refreshPlaylists();}catch(e){setError(e.message)}};
+  const deletePlaylist=async id=>{if(!window.confirm(trUi("Delete this playlist? Songs in your music library will not be deleted.")))return;setError('');try{await api(`/api/playlists/${encodeURIComponent(id)}`,{method:'DELETE'});await refreshPlaylists();setPage({id:'library'});}catch(e){setError(e.message)}};
   const refreshDownloads=async()=>{setDownloadBusy(true);setError('');try{setDownloads(await api('/api/soulseek/downloads'));}catch(e){setError(e.message)}finally{setDownloadBusy(false)}};
   const chooseImport=item=>{
     const basename=item.filename?.split(/[\\/]/).pop()?.replace(/\.[^.]+$/,'')||'';
@@ -997,7 +997,7 @@ function App() {
         (song.artist||'').toLocaleLowerCase().includes(playlistQuery.trim().toLocaleLowerCase()))
     :detailSongs;
   if(page.id==='home')main=<>
-    <div className="home-welcome"><div><div className="eyebrow"><Sparkles size={14}/> {trUi("YOUR PERSONAL SOUNDTRACK")}</div><h1>{greeting()}<span className="spark-dot">.</span></h1><p>{trUi("Pick up where the music left off.")}</p></div><span className="date-label">{new Intl.DateTimeFormat('en',{weekday:'long',month:'long',day:'numeric'}).format(new Date())}</span></div>
+    <div className="home-welcome"><div><div className="eyebrow"><Sparkles size={14}/> {trUi("YOUR PERSONAL SOUNDTRACK")}</div><h1>{trUi(greeting())}<span className="spark-dot">.</span></h1><p>{trUi("Pick up where the music left off.")}</p></div><span className="date-label">{new Intl.DateTimeFormat(language==='es'?'es-MX':'en',{weekday:'long',month:'long',day:'numeric'}).format(new Date())}</span></div>
     <div className="hero-card"><div className="hero-glow"/><div className="hero-copy"><span className="hero-kicker"><span className="live-indicator"/> {trUi("MADE FOR YOUR EARS")}</span><h2>{trUi("All your music.")}<br/><em>{trUi("One beautiful place.")}</em></h2><p>{trUi("Rediscover the songs that move you. Your collection, your way.")}</p><div className="hero-buttons"><button className="primary" onClick={()=>playTracks(home?.songs||[],0)}><Play size={16} fill="currentColor"/> {trUi("Play something good")}</button><button className="ghost-button" onClick={()=>setPage({id:'library'})}>{trUi("Explore library")} <ArrowRight size={15}/></button><button className="ghost-button" onClick={()=>{setSearchTab('soulseek');setPage({id:'search'})}}><Radio size={15}/> {trUi("Find new music")}</button></div></div><div className="hero-art"><div className="hero-record"><div className="record-core">{albums[0]&&<Art item={albums[0]}/>}</div></div></div></div>
     {loading&&!home?<div className="loading-block"><LoaderCircle className="spin"/> {trUi("Loading albums…")}</div>:null}
     <div className="recommendation-intro">
@@ -1016,11 +1016,11 @@ function App() {
       {!recommendations.topMonth?.length&&<p className="recommendation-note">{trUi("Your weekly and monthly charts start filling up as you listen with this update. Previous all-time counts don't contain reliable dates.")}</p>}
       {recommendations.trackingAvailable===false&&<p className="recommendation-note">{trUi("Listening history is temporarily unavailable. Your other music mixes still work.")}</p>}
       <section className="shelf weather-recommendations">
-        <div className="shelf-title"><div><h2>{trUi("Music for the weather")}</h2><p className="shelf-tagline">Optional. Choose a city; location services are not used.</p></div></div>
+        <div className="shelf-title"><div><h2>{trUi("Music for the weather")}</h2><p className="shelf-tagline">{trUi("Optional. Choose a city; location services are not used.")}</p></div></div>
         <form className="weather-city-form" onSubmit={saveWeatherCity}>
           <input aria-label={trUi("City for weather-based music")} placeholder={trUi("City, e.g. El Paso")} maxLength={80}
             value={weatherDraft} onChange={e=>setWeatherDraft(e.target.value)}/>
-          <button className="ghost-button" type="submit">{weatherCity?'Update city':'Use this city'}</button>
+          <button className="ghost-button" type="submit">{trUi(weatherCity?"Update city":"Use this city")}</button>
           {weatherCity&&<button className="ghost-button" type="button" onClick={()=>{
             setWeatherDraft('');setWeatherCity('');try{localStorage.removeItem('jobbi-weather-city')}catch{}
           }}>{trUi("Turn off weather")}</button>}
@@ -1058,7 +1058,7 @@ function App() {
           !invidiousBusy&&<div className="remote-empty"><Search size={27}/><h3>{trUi("Alternate source unavailable")}</h3><p>{invidious?.message||trUi("No videos matched. Check the configured Invidious API or try another spelling.")}</p></div>}
         {invidious?.results?.length>0&&!importWorker.importEnabled&&<p className="invidious-note">{trUi("Video imports are currently unavailable. You can still open results.")}</p>}
       </section>}
-      {importNotice&&<div className="import-notice"><Check size={17}/>{importNotice}</div>}
+      {importNotice&&<div className="import-notice"><Check size={17}/>{trUi(importNotice)}</div>}
       <section className="request-section"><div className="shelf-title"><div><h2>{trUi("My NAS imports")}</h2><p>{trUi("Live transfer progress and confirmed library matches. Repeated attempts for the same song appear together.")}</p></div><button className="ghost-button" onClick={refreshMusicImports}><RefreshCw size={15}/> {trUi("Refresh")}</button></div>
         <div className="music-request-list">{musicImports.length?musicImports.map(item=>{
           const steps=['queued','downloading','indexing','available'];
@@ -1066,9 +1066,9 @@ function App() {
           return <div className="music-import-entry" key={item.id}>
             <div className="music-import-heading">
               <div><strong>{item.title}</strong><small>{item.artist} · {item.filename?.split(/[\\/]/).pop()}{item.attemptCount>1?' · '+item.attemptCount+' attempts':''}</small></div>
-              <span className={'request-status '+item.stage}>{item.stage==='available'?'Ready to play':item.stage==='existing'?'Indexed elsewhere':item.stage==='failed'?'Failed':item.stage==='unconfirmed'?'Needs attention':item.stage==='downloading'?'In progress':item.stage==='indexing'||item.stage==='imported'?'Indexing':'Queued'}</span>
+              <span className={'request-status '+item.stage}>{trUi(item.stage==='available'?'Ready to play':item.stage==='existing'?'Indexed elsewhere':item.stage==='failed'?'Failed':item.stage==='unconfirmed'?'Needs attention':item.stage==='downloading'?'In progress':item.stage==='indexing'||item.stage==='imported'?'Indexing':'Queued')}</span>
             </div>
-            <div className="music-import-steps" aria-label={'Import progress: '+item.label}>{steps.map((step,i)=><div className={'music-import-step '+(stepIndex>=i?'complete':'')+(item.stage===step?' current':'')} key={step}><span className="music-import-step-dot"/><small>{step==='queued'?'Queued':step==='downloading'?'Downloading':step==='indexing'?'Indexing':'In library'}</small></div>)}</div>
+            <div className="music-import-steps" aria-label={'Import progress: '+item.label}>{steps.map((step,i)=><div className={'music-import-step '+(stepIndex>=i?'complete':'')+(item.stage===step?' current':'')} key={step}><span className="music-import-step-dot"/><small>{trUi(step==='queued'?'Queued':step==='downloading'?'Downloading':step==='indexing'?'Indexing':'In library')}</small></div>)}</div>
             {item.stage==='downloading'&&item.progress!=null&&<div className="music-import-progress" role="progressbar" aria-label={'Downloading '+item.title} aria-valuemin={0} aria-valuemax={100} aria-valuenow={item.progress}><span style={{width:item.progress+'%'}}/></div>}
             <div className="music-import-footer"><span className={'music-import-message '+(item.stage==='failed'||item.stage==='unconfirmed'?'warn':'')}>{item.label||'Waiting for downloader update'}</span>
               {item.stage==='available'&&item.songId&&<button className="music-import-play" onClick={async()=>{
@@ -1082,18 +1082,18 @@ function App() {
               {['existing','unconfirmed'].includes(item.stage)&&<button className="music-import-play music-import-search" onClick={()=>{
                 setQ(item.title);setSearchTab('library');setPage({id:'search'});
               }}><Search size={14}/> {trUi("Search library")}</button>}
-              {user.admin&&['existing','unconfirmed'].includes(item.stage)&&<button className="music-import-aux" onClick={scanLibrary} disabled={scanProgress.starting||scanProgress.status?.scanning}><RefreshCw size={14}/> {scanProgress.starting?'Requesting…':'Scan library'}</button>}
+              {user.admin&&['existing','unconfirmed'].includes(item.stage)&&<button className="music-import-aux" onClick={scanLibrary} disabled={scanProgress.starting||scanProgress.status?.scanning}><RefreshCw size={14}/> {trUi(scanProgress.starting?"Requesting…":"Scan library")}</button>}
               {item.archiveIds?.length>0&&<button className="music-import-aux" onClick={()=>hideImportAttempts(item.archiveIds)} title={trUi("Hide previous attempts only; no transfer or song is removed")}><X size={14}/> {trUi("Hide attempts")}</button>}
             </div>
           </div>
         }):<p className="request-empty">{trUi("No imported tracks yet. Choose a Soulseek recording and tap Import song.")}</p>}</div>
       </section>
-      {user.admin&&<section className="transfer-section"><div className="shelf-title"><div><h2>{trUi("Soulseek transfers")}</h2><p>{trUi("Active and completed transfers handled by your NAS downloader.")}</p></div><button className="ghost-button" onClick={refreshDownloads} disabled={downloadBusy}><RefreshCw size={15}/> {trUi("Refresh")}</button><button className="ghost-button" onClick={scanLibrary} disabled={scanProgress.starting||scanProgress.status?.scanning}><RefreshCw size={15}/> {scanProgress.starting?'Requesting…':'Scan library'}</button></div>
+      {user.admin&&<section className="transfer-section"><div className="shelf-title"><div><h2>{trUi("Soulseek transfers")}</h2><p>{trUi("Active and completed transfers handled by your NAS downloader.")}</p></div><button className="ghost-button" onClick={refreshDownloads} disabled={downloadBusy}><RefreshCw size={15}/> {trUi("Refresh")}</button><button className="ghost-button" onClick={scanLibrary} disabled={scanProgress.starting||scanProgress.status?.scanning}><RefreshCw size={15}/> {trUi(scanProgress.starting?"Requesting…":"Scan library")}</button></div>
         <NavidromeScanFeedback scan={scanProgress}/>
         {downloads&&<div className="remote-results">{extractRemote(downloads).length?extractRemote(downloads).map((item,i)=><div className="remote-item" key={i}><Music2 size={17}/><div><strong>{(item.filename||item.fileName||'Unknown').split(/[\\/]/).pop()}</strong><small>{item.state||item.status||'Transferring'} · {item.percentage||0}%</small></div></div>):<p className="request-empty">{trUi("No active Soulseek transfers.")}</p>}</div>}
       </section>}
       {invidiousJobs.length>0&&<section className="request-section"><div className="shelf-title"><div><h2>{trUi("Alternate-source imports")}</h2><p>{trUi("Local audio jobs from your optional Invidious import worker.")}</p></div><button className="ghost-button" onClick={refreshInvidiousJobs}><RefreshCw size={15}/> {trUi("Refresh")}</button></div>
-        <div className="music-request-list">{invidiousJobs.map(job=><div className="music-request-row" key={job.id}><div><strong>{job.title||job.videoId}</strong><small>{job.artist}</small></div><span className={'request-status '+job.status}>{job.status==='completed'?'Saved':job.status==='failed'?'Failed':job.status==='running'?'Importing':job.status}</span></div>)}</div>
+        <div className="music-request-list">{invidiousJobs.map(job=><div className="music-request-row" key={job.id}><div><strong>{job.title||job.videoId}</strong><small>{job.artist}</small></div><span className={'request-status '+job.status}>{trUi(job.status==='completed'?'Saved':job.status==='failed'?'Failed':job.status==='running'?'Importing':job.status)}</span></div>)}</div>
       </section>}
     </section>}
   </>;
@@ -1101,11 +1101,9 @@ function App() {
     <div className="shelf-title"><h2>{trUi("Your playlists")}</h2>
       <div className="collection-download-actions">
         <button type="button" className="ghost-button" onClick={()=>downloadCollection('favorites','','Favorites')}>
-          <ArrowDownToLine size={16}/> Download Favorites
-        </button>
+          <ArrowDownToLine size={16}/>{trUi("Download Favorites")}</button>
         <button type="button" className="ghost-button" onClick={()=>downloadCollection('all-playlists')}>
-          <ArrowDownToLine size={16}/> Download all playlists
-        </button>
+          <ArrowDownToLine size={16}/>{trUi("Download all playlists")}</button>
       </div>
     </div>
     <div className="playlist-grid">{home.playlists.map(p=><div className="playlist-download-card" key={p.id}>
@@ -1119,12 +1117,11 @@ function App() {
           event.preventDefault();
           downloadCollection('playlist',p.id,p.name);
         }}>
-        <ArrowDownToLine size={15}/> Download playlist
-      </a>
+        <ArrowDownToLine size={15}/>{trUi("Download playlist")}</a>
     </div>)}</div>
   </section>}</>;
   if(page.id==='social')main=<SocialSpace api={api} user={user} playTracks={playTracks} onSave={androidApp?saveOffline:undefined} nativePlaylists={home?.playlists||[]} initialPlaylistId={page.idValue} onProfileUpdate={updateSocialProfile} onDiscoverMusic={()=>{setSearchTab('soulseek');setPage({id:'search'})}}/>;
-  if(page.id==='settings')main=<section className="admin-page"><div className="page-title"><div className="eyebrow">{trUi("MY ACCOUNT")}</div><h1>{trUi("Settings")}<span className="spark-dot">.</span></h1><p>{trUi("Your personal listening preferences.")}</p></div><div className="admin-card"><h2>Signed in as {user.username}</h2><p>Role: {user.admin?'Administrator':'Listener'}. Your playlists, favorites and playback history are managed by Navidrome.</p><div className="settings-row"><label htmlFor="personal-quality">{trUi("Streaming quality")}</label><select id="personal-quality" value={quality} onChange={e=>changeQuality(e.target.value)}><option value="original">{trUi("Original / lossless where supported")}</option><option value="balanced">{trUi("High quality · 320 kbps")}</option><option value="saver">{trUi("Data saver · 128 kbps")}</option></select></div><div className="settings-row"><label htmlFor="personal-sleep-timer">{trUi("Sleep timer")}</label><select id="personal-sleep-timer" aria-label={trUi("Sleep timer")} value={sleepMinutes} onChange={e=>changeSleepTimer(e.target.value)}>
+  if(page.id==='settings')main=<section className="admin-page"><div className="page-title"><div className="eyebrow">{trUi("MY ACCOUNT")}</div><h1>{trUi("Settings")}<span className="spark-dot">.</span></h1><p>{trUi("Your personal listening preferences.")}</p></div><div className="admin-card"><h2>{trUi('Signed in as')} {user.username}</h2><p>{trUi('Role:')} {trUi(user.admin?"Administrator":"Listener")}. Your playlists, favorites and playback history are managed by Navidrome.</p><div className="settings-row"><label htmlFor="personal-quality">{trUi("Streaming quality")}</label><select id="personal-quality" value={quality} onChange={e=>changeQuality(e.target.value)}><option value="original">{trUi("Original / lossless where supported")}</option><option value="balanced">{trUi("High quality · 320 kbps")}</option><option value="saver">{trUi("Data saver · 128 kbps")}</option></select></div><div className="settings-row"><label htmlFor="personal-sleep-timer">{trUi("Sleep timer")}</label><select id="personal-sleep-timer" aria-label={trUi("Sleep timer")} value={sleepMinutes} onChange={e=>changeSleepTimer(e.target.value)}>
     <option value={0}>{trUi("Off")}</option><option value={15}>{trUi("15 minutes")}</option><option value={30}>{trUi("30 minutes")}</option><option value={45}>{trUi("45 minutes")}</option><option value={60}>{trUi("1 hour")}</option>
   </select><p className="settings-help">{trUi("Pauses music automatically. The browser tab must stay open.")}</p></div><button className="ghost-button" onClick={logout}>{trUi("Sign out")}</button></div></section>;
   if(page.id==='admin'&&user.admin)main=<section className="admin-page"><div className="page-title"><div className="eyebrow">{trUi("PRIVATE SERVER OPERATIONS")}</div><h1>{trUi("Admin console")}<span className="spark-dot">.</span></h1><p>{trUi("Manage your music service, storage and access.")}</p></div>
@@ -1136,7 +1133,7 @@ function App() {
       </div></div>
       <button type="button" className="ghost-button" onClick={scanLibrary}
         disabled={scanProgress.starting||scanProgress.status?.scanning}>
-        <RefreshCw size={15}/> {scanProgress.starting?'Requesting…':'Scan library'}
+        <RefreshCw size={15}/> {trUi(scanProgress.starting?"Requesting…":"Scan library")}
       </button>
       <NavidromeScanFeedback scan={scanProgress}/>
     </div>
@@ -1155,16 +1152,16 @@ function App() {
         <div className="stat-figure">{adminOverview.indexedSongs==null?'—':Number(adminOverview.indexedSongs).toLocaleString()} <small>{trUi("Songs indexed by Navidrome")}</small></div>
         <div className="admin-stat"><span>{trUi("Indexed albums")}</span><b>{adminOverview.indexedAlbums==null?'—':Number(adminOverview.indexedAlbums).toLocaleString()}</b></div>
         <p className="admin-help">{adminOverview.statsNote}</p>
-        <div className="admin-stat"><span>{trUi("Direct Soulseek configured")}</span><b>{adminOverview.directSearchConfigured?'Yes':'No'}</b></div>
-        <div className="admin-stat"><span>{trUi("HTTPS-only cookies")}</span><b>{adminOverview.httpsOnlyCookies?'Enabled':'Disabled (private preview)'}</b></div>
-        <div className="admin-stat"><span>{trUi("Account provisioning")}</span><b>{adminOverview.accountManagementEnabled?'Enabled':'Needs verification'}</b></div>
+        <div className="admin-stat"><span>{trUi("Direct Soulseek configured")}</span><b>{trUi(adminOverview.directSearchConfigured?"Yes":"No")}</b></div>
+        <div className="admin-stat"><span>{trUi("HTTPS-only cookies")}</span><b>{trUi(adminOverview.httpsOnlyCookies?"Enabled":"Disabled (private preview)")}</b></div>
+        <div className="admin-stat"><span>{trUi("Account provisioning")}</span><b>{trUi(adminOverview.accountManagementEnabled?"Enabled":"Needs verification")}</b></div>
         {!adminOverview.httpsOnlyCookies&&<p className="admin-help">For a public production domain, use Cloudflare HTTPS and set PUBLIC_HTTPS=true.</p>}
       </div>
     </div>}
     <div className="admin-card admin-users"><div className="admin-card-head"><Settings2 size={22}/><div><h2>{trUi("Accounts & permissions")}</h2><p>{trUi("Administrator access is verified against Navidrome and the local allowlist.")}</p></div></div>
-      {adminNotice&&<div className="import-notice"><Check size={16}/>{adminNotice}</div>}
+      {adminNotice&&<div className="import-notice"><Check size={16}/>{trUi(adminNotice)}</div>}
       {adminUsers?.message&&<div className="search-notice">{adminUsers.message}</div>}
-      <div className="user-table">{(adminUsers?.users||[]).map(person=><div className="user-row" key={person.id}><div className="user-avatar">{(person.username||'?').slice(0,1).toUpperCase()}</div><div><strong>{person.name||person.username}</strong><small>@{person.username}</small></div><span className={person.isAdmin?'admin-role':'listener-role'}>{person.isAdmin?'Administrator':'Listener'}</span>{!adminUsers.readOnly&&!person.isAdmin&&<button className="user-delete" disabled={adminBusy} onClick={()=>deleteAccount(person)}>{trUi("Delete")}</button>}</div>)}</div>
+      <div className="user-table">{(adminUsers?.users||[]).map(person=><div className="user-row" key={person.id}><div className="user-avatar">{(person.username||'?').slice(0,1).toUpperCase()}</div><div><strong>{person.name||person.username}</strong><small>@{person.username}</small></div><span className={person.isAdmin?'admin-role':'listener-role'}>{trUi(person.isAdmin?"Administrator":"Listener")}</span>{!adminUsers.readOnly&&!person.isAdmin&&<button className="user-delete" disabled={adminBusy} onClick={()=>deleteAccount(person)}>{trUi("Delete")}</button>}</div>)}</div>
       {!adminOverview?.accountManagementEnabled?<p className="admin-help">{trUi("Account changes are disabled until the server's native API is verified. Existing accounts can still sign in normally.")}</p>:
       <form className="account-form" onSubmit={createAccount}><h3>{trUi("Create listener account")}</h3><div className="account-fields"><label>{trUi("Username")}<input required minLength={3} maxLength={40} pattern="[A-Za-z0-9_-]+" value={accountForm.username} autoComplete="off" onChange={e=>setAccountForm(p=>({...p,username:e.target.value}))}/></label><label>{trUi("Display name")}<input maxLength={80} value={accountForm.name} onChange={e=>setAccountForm(p=>({...p,name:e.target.value}))}/></label><label>{trUi("Email (optional)")}<input type="email" maxLength={200} value={accountForm.email} onChange={e=>setAccountForm(p=>({...p,email:e.target.value}))}/></label><label>{trUi("Temporary password")}<input required type="password" minLength={12} maxLength={128} autoComplete="new-password" value={accountForm.password} onChange={e=>setAccountForm(p=>({...p,password:e.target.value}))}/></label></div><button type="submit" className="primary" disabled={adminBusy||adminUsers?.readOnly}><Plus size={16}/> {trUi("Create listener")}</button><p>{trUi("New accounts are listeners by default. There is no public sign-up or privilege escalation from this form.")}</p></form>}
     </div>
@@ -1173,11 +1170,10 @@ function App() {
   if(page.id==='favorites')main=<><div className="page-title"><div className="eyebrow">{trUi("SAVED FOR LATER")}</div><h1>{trUi("Favorites")}<span className="spark-dot">.</span></h1><p>{trUi("Only the good stuff.")}</p><button type="button" className="ghost-button" onClick={()=>downloadCollection('favorites','','Favorites')}><ArrowDownToLine size={16}/> {trUi("Download all Favorite songs")}</button></div><AlbumRow items={(home?.recent||[]).filter(x=>starred.has(x.id))} title={trUi("Loved albums")} onClick={openAlbum}/><Favorites starred={starred} currentTrack={currentTrack} playTracks={playTracks} onQueueNext={playNext} onQueueLast={addToQueue} favorite={favorite} openAlbum={openAlbum} onAdd={openPlaylistPicker} onSave={androidApp?saveOffline:undefined} onArtist={openArtistSong} onAlbum={openAlbumSong} onBulkAction={bulkAction} onDeleteRecording={song=>bulkAction('quarantine',[song])}/></>;
   if(['album','artist','playlist'].includes(page.id))main=detail?<><button className="back-link" onClick={()=>setPage({id:'library'})}><ArrowLeft size={18}/> {trUi("Back to library")}</button><div className="detail-hero"><div className="detail-artwork"><Art item={detail} size="big" round={page.id==='artist'}/>{['album','playlist'].includes(page.id)&&<img key={page.idValue+'-'+coverVersion} className="custom-cover-art" src={'/api/artwork/'+page.id+'/'+encodeURIComponent(page.idValue)+'?v='+coverVersion} alt="Your uploaded cover" onError={e=>{e.currentTarget.style.display='none'}} onLoad={e=>{e.currentTarget.style.display='block'}}/>}</div><div className="detail-info"><span className="eyebrow">{page.id.toUpperCase()}</span><h1>{detail.name||detail.title||'Untitled'}</h1><p>{page.id==='artist'?`${detail.albumCount||0} albums`:(detail.artist||'Your collection')} · {detail.songCount||detail.song?.length||detail.entry?.length||0} tracks</p><button className="primary" onClick={()=>{const tracks=detail.song||detail.entry||[];if(tracks.length)playTracks(tracks);else if(detail.album?.length)openAlbum(detail.album[0])}}><Play size={18} fill="currentColor"/> Play {page.id==='artist'?'music':'album'}</button>{page.id==='playlist'&&<div className="playlist-edit">
   <button type="button" className="ghost-button" onClick={()=>downloadCollection('playlist',page.idValue,detail.name||'playlist')}>
-    <ArrowDownToLine size={16}/> Download playlist
-  </button><button className="ghost-button" onClick={()=>renamePlaylist(page.idValue)}>{trUi("Rename")}</button><button className="ghost-button" onClick={()=>deletePlaylist(page.idValue)}>{trUi("Delete playlist")}</button></div>}</div></div>{['album','playlist'].includes(page.id)&&<PlaylistTools detail={detail} playlistId={page.idValue} isPlaylist={page.id==='playlist'} api={api} onUpdate={updated=>setDetail(old=>({...old,...updated,entry:updated?.entry??old?.entry}))} onSocial={id=>setPage({id:'social',idValue:id})} onFavoriteAll={favoriteAllPlaylist} onArtwork={uploadCover} onError={setError} search={playlistQuery} onSearch={setPlaylistQuery} viewer={user?.username}/>}{detail.album?.length?<AlbumRow items={detail.album} title={trUi("Albums")} onClick={openAlbum}/>:null}{detailSongs.length>0?<section className="shelf"><div className="shelf-title"><h2>{trUi("Tracks")}</h2></div><SongList songs={filteredDetailSongs} onPlay={playTracks} onQueueNext={playNext} onQueueLast={addToQueue} currentTrack={currentTrack} starred={starred} onFavorite={favorite} onAdd={openPlaylistPicker} onSave={androidApp?saveOffline:undefined} onArtist={openArtistSong} onAlbum={openAlbumSong} onRemove={page.id==='playlist'?(_i,song)=>removeFromPlaylist(page.idValue,song._playlistIndex,song.id):undefined}
+    <ArrowDownToLine size={16}/>{trUi("Download playlist")}</button><button className="ghost-button" onClick={()=>renamePlaylist(page.idValue)}>{trUi("Rename")}</button><button className="ghost-button" onClick={()=>deletePlaylist(page.idValue)}>{trUi("Delete playlist")}</button></div>}</div></div>{['album','playlist'].includes(page.id)&&<PlaylistTools detail={detail} playlistId={page.idValue} isPlaylist={page.id==='playlist'} api={api} onUpdate={updated=>setDetail(old=>({...old,...updated,entry:updated?.entry??old?.entry}))} onSocial={id=>setPage({id:'social',idValue:id})} onFavoriteAll={favoriteAllPlaylist} onArtwork={uploadCover} onError={setError} search={playlistQuery} onSearch={setPlaylistQuery} viewer={user?.username}/>}{detail.album?.length?<AlbumRow items={detail.album} title={trUi("Albums")} onClick={openAlbum}/>:null}{detailSongs.length>0?<section className="shelf"><div className="shelf-title"><h2>{trUi("Tracks")}</h2></div><SongList songs={filteredDetailSongs} onPlay={playTracks} onQueueNext={playNext} onQueueLast={addToQueue} currentTrack={currentTrack} starred={starred} onFavorite={favorite} onAdd={openPlaylistPicker} onSave={androidApp?saveOffline:undefined} onArtist={openArtistSong} onAlbum={openAlbumSong} onRemove={page.id==='playlist'?(_i,song)=>removeFromPlaylist(page.idValue,song._playlistIndex,song.id):undefined}
   selectionKey={page.id+':'+page.idValue} onBulkAction={bulkAction} onDeleteRecording={song=>bulkAction('quarantine',[song])}/></section>:null}</>:<div className="loading-block"><LoaderCircle className="spin"/> {trUi("Loading music…")}</div>;
-  return <div className={'app-shell '+(playing?'music-is-playing':'music-is-paused')}><Sidebar page={page} setPage={setPage} user={user} logout={logout} playlists={home?.playlists}/><div className="main-column"><header className="topbar"><div className="topbar-left"><button className="icon-button" onClick={()=>setPage({id:'home'})} title={trUi("Home")}><Home size={18}/></button><button className="topbar-search" onClick={()=>setPage({id:'search'})}><Search size={17}/><span>{trUi("Search your music")}</span><kbd>⌘ K</kbd></button></div><div className="topbar-right"><LanguageToggle/><span className="server-dot"/> <span className="connected">{trUi("Your private library")}</span>{androidApp&&<button className="native-offline-link" title={trUi("Open downloaded music")} onClick={()=>nativeCommand("openOffline")}><ArrowDownToLine size={15}/> {trUi("Offline")}</button>}<label className="quality-control" title={trUi("Playback quality")}><SlidersHorizontal size={14}/><select aria-label={trUi("Playback quality")} value={quality} onChange={e=>changeQuality(e.target.value)}><option value="original">{trUi("Original · Lossless")}</option><option value="balanced">{trUi("High · 320 kbps")}</option><option value="saver">{trUi("Data Saver · 128 kbps")}</option></select></label><button className="header-avatar" title={trUi("Open community profile")} onClick={()=>setPage({id:'social'})}>{socialSelf?.has_avatar?<img className="header-profile-photo" src={`/api/social/profiles/${encodeURIComponent(user.username.toLowerCase())}/avatar?v=${socialAvatarVersion}`} alt={trUi("My profile")}/>:user.username.slice(0,1).toUpperCase()}</button></div></header><main className="content">{error&&<div className="inline-error"><span>{error}</span><button onClick={()=>setError('')}><X size={17}/></button></div>}
-    {quarantineNotice&&<div className="import-notice" role="status"><Check size={17}/><span>{quarantineNotice}</span>
+  return <div className={'app-shell '+(playing?'music-is-playing':'music-is-paused')}><Sidebar page={page} setPage={setPage} user={user} logout={logout} playlists={home?.playlists}/><div className="main-column"><header className="topbar"><div className="topbar-left"><button className="icon-button" onClick={()=>setPage({id:'home'})} title={trUi("Home")}><Home size={18}/></button><button className="topbar-search" onClick={()=>setPage({id:'search'})}><Search size={17}/><span>{trUi("Search your music")}</span><kbd>⌘ K</kbd></button></div><div className="topbar-right"><LanguageToggle/><span className="server-dot"/> <span className="connected">{trUi("Your private library")}</span>{androidApp&&<button className="native-offline-link" title={trUi("Open downloaded music")} onClick={()=>nativeCommand("openOffline")}><ArrowDownToLine size={15}/> {trUi("Offline")}</button>}<label className="quality-control" title={trUi("Playback quality")}><SlidersHorizontal size={14}/><select aria-label={trUi("Playback quality")} value={quality} onChange={e=>changeQuality(e.target.value)}><option value="original">{trUi("Original · Lossless")}</option><option value="balanced">{trUi("High · 320 kbps")}</option><option value="saver">{trUi("Data Saver · 128 kbps")}</option></select></label><button className="header-avatar" title={trUi("Open community profile")} onClick={()=>setPage({id:'social'})}>{socialSelf?.has_avatar?<img className="header-profile-photo" src={`/api/social/profiles/${encodeURIComponent(user.username.toLowerCase())}/avatar?v=${socialAvatarVersion}`} alt={trUi("My profile")}/>:user.username.slice(0,1).toUpperCase()}</button></div></header><main className="content">{error&&<div className="inline-error"><span>{trUi(error)}</span><button onClick={()=>setError('')}><X size={17}/></button></div>}
+    {quarantineNotice&&<div className="import-notice" role="status"><Check size={17}/><span>{trUi(quarantineNotice)}</span>
       <button type="button" className="icon-button" onClick={()=>setQuarantineNotice('')} aria-label={trUi("Dismiss NAS removal notice")}><X size={16}/></button></div>}{main}<footer className="page-footer">JOBBI MUSIC <span>·</span> {trUi("YOUR LIBRARY, REIMAGINED.")}</footer></main></div>
     <audio ref={audio}
       onTimeUpdate={e=>{setPosition(Number.isFinite(e.currentTarget.currentTime)?e.currentTarget.currentTime:0);trackListen(e.currentTarget)}}
@@ -1208,7 +1204,7 @@ function App() {
       onShare={()=>{const details=`${currentTrack.artist||'Unknown artist'} — ${currentTrack.title||'Unknown track'} · Jobbi Music`;navigator.clipboard?.writeText(details).catch(()=>{});}}
       shuffle={shuffle} repeat={repeat} onShuffle={toggleShuffle}
       onRepeat={()=>setRepeat(v=>!v)}/>}
-    <nav className="mobile-nav" aria-label={trUi("Main navigation")}>{navs.map(n=><button key={n.id} type="button" aria-label={n.label} className={page.id===n.id?'selected':''} onClick={()=>{setPage({id:n.id});setMobileMore(false)}}><n.icon size={21} strokeWidth={2}/><span>{n.id==='home'?'Home':n.id==='library'?'Library':n.id==='social'?'Friends':n.label}</span></button>)}<button type="button" aria-label={trUi("More options")} aria-expanded={mobileMore} className={mobileMore||['favorites','settings','admin'].includes(page.id)?'selected':''} onClick={()=>setMobileMore(v=>!v)}><MoreHorizontal size={22}/><span>{trUi("More")}</span></button></nav>
+    <nav className="mobile-nav" aria-label={trUi("Main navigation")}>{navs.map(n=><button key={n.id} type="button" aria-label={trUi(n.label)} className={page.id===n.id?'selected':''} onClick={()=>{setPage({id:n.id});setMobileMore(false)}}><n.icon size={21} strokeWidth={2}/><span>{trUi(n.id==='home'?'Home':n.id==='library'?'Library':n.id==='social'?'Friends':n.label)}</span></button>)}<button type="button" aria-label={trUi("More options")} aria-expanded={mobileMore} className={mobileMore||['favorites','settings','admin'].includes(page.id)?'selected':''} onClick={()=>setMobileMore(v=>!v)}><MoreHorizontal size={22}/><span>{trUi("More")}</span></button></nav>
     {mobileMore&&<div className="mobile-more-backdrop" onClick={()=>setMobileMore(false)}><div className="mobile-more-sheet" role="dialog" aria-label={trUi("More navigation")} onClick={e=>e.stopPropagation()}><div className="mobile-more-heading"><strong>{trUi("More in Jobbi Music")}</strong><button aria-label={trUi("Close menu")} onClick={()=>setMobileMore(false)}><X size={20}/></button></div><button onClick={()=>{setPage({id:'favorites'});setMobileMore(false)}}><Heart size={19}/> {trUi("Favorites")}</button><button onClick={()=>{setPage({id:'settings'});setMobileMore(false)}}><SlidersHorizontal size={19}/> {trUi("Settings")}</button><button onClick={()=>{setPage({id:'transfer'});setMobileMore(false)}}><FileUp size={19}/> {trUi("Import Spotify / Apple Music")}</button>{user.admin&&<button onClick={()=>{setPage({id:'admin'});setMobileMore(false)}}><Settings2 size={19}/> {trUi("Admin console")}</button>}{androidApp&&<button onClick={()=>{nativeCommand('openOffline');setMobileMore(false)}}><ArrowDownToLine size={19}/> {trUi("Downloads & offline")}</button>}</div></div>}
     {invidiousSong&&<div className="panel-backdrop" onClick={()=>setInvidiousSong(null)}><aside className="side-panel" onClick={e=>e.stopPropagation()}><header><div><span className="eyebrow">{trUi("ALTERNATE SOURCE")}</span><h2>{trUi("Import audio")}</h2></div><button className="icon-button" onClick={()=>setInvidiousSong(null)}><X size={22}/></button></header><form className="import-form" onSubmit={submitInvidious}><p className="import-filename">{invidiousSong.title}</p><p>Source channel: {invidiousSong.artist}. Saved to your NAS music library. Up to 15 minutes per recording.</p><button className="primary wide" type="submit" disabled={importBusy}>{importBusy?<LoaderCircle className="spin" size={16}/>:<ArrowDownToLine size={16}/>} Import audio to NAS</button></form></aside></div>}
     {importSong&&<div className="panel-backdrop" onClick={()=>setImportSong(null)}><aside className="side-panel" onClick={e=>e.stopPropagation()}><header><div><span className="eyebrow">{trUi("IMPORT AUDIO")}</span><h2>{trUi("Import song to NAS")}</h2></div><button className="icon-button" onClick={()=>setImportSong(null)}><X size={22}/></button></header><form onSubmit={submitImport} className="import-form"><p className="import-filename">{importSong.filename?.split(/[\\/]/).pop()}</p><p>Source: {importSong.username||'Unknown peer'} · {(Number(importSong.size)/1048576).toFixed(1)} MB</p><label>{trUi("Artist")}<input value={importArtist} maxLength="180" onChange={e=>setImportArtist(e.target.value)} required placeholder={trUi("Artist name")}/></label><label>{trUi("Track title")}<input value={importTitle} maxLength="180" onChange={e=>setImportTitle(e.target.value)} required placeholder={trUi("Song title")}/></label><button type="submit" className="primary wide" disabled={importBusy||!importArtist.trim()||!importTitle.trim()}>{importBusy?<LoaderCircle className="spin" size={16}/>:<ArrowDownToLine size={16}/>} Queue import</button></form></aside></div>}
@@ -1228,8 +1224,7 @@ function App() {
           {impact.references.length>25&&<small>And {impact.references.length-25} more playlist references.</small>}
         </div>)}</div>
         <p className="removal-warning">{trUi("Other users may have this recording in private Navidrome playlists that cannot be inspected. Their playlists and Favorites may stop working.")}</p>
-        <label className="removal-confirm-label">Type REMOVE to confirm shared-server removal
-          <input value={removalConfirm} onChange={e=>setRemovalConfirm(e.target.value)}
+        <label className="removal-confirm-label">{trUi("Type REMOVE to confirm shared-server removal")}<input value={removalConfirm} onChange={e=>setRemovalConfirm(e.target.value)}
             autoComplete="off" placeholder="REMOVE" aria-label={trUi("Type REMOVE to confirm")}/>
         </label>
         <div className="removal-dialog-actions">
@@ -1242,9 +1237,9 @@ function App() {
     </div>}
     {bulkTask&&<div className="panel-backdrop" onClick={()=>setBulkTask(null)}>
       <aside className="side-panel" onClick={e=>e.stopPropagation()}>
-        <header><div><span className="eyebrow">{trUi("BULK ACTION")}</span><h2>{bulkTask.action==='move'?'Move songs':'Add songs to playlist'}</h2></div>
+        <header><div><span className="eyebrow">{trUi("BULK ACTION")}</span><h2>{trUi(bulkTask.action==='move'?"Move songs":"Add songs to playlist")}</h2></div>
         <button className="icon-button" onClick={()=>setBulkTask(null)}><X size={22}/></button></header>
-        <p>{bulkTask.items.length} selected songs. {bulkTask.action==='move'?'The source entries will only be removed after copying succeeds.':'Original playlist entries remain untouched.'}</p>
+        <p>{bulkTask.items.length} selected songs. {trUi(bulkTask.action==='move'?"The source entries will only be removed after copying succeeds.":"Original playlist entries remain untouched.")}</p>
         <div className="queue-content">{(home?.playlists||[]).filter(p=>bulkTask.action!=='move'||p.id!==bulkTask.source).map(p=>
           <button key={p.id} className="queue-item" disabled={playlistBusy} onClick={()=>bulkToPlaylist(p.id)}>
             <ListMusic size={19}/><div><strong>{p.name}</strong><small>{p.songCount||0} tracks</small></div><Plus size={19}/>
@@ -1252,7 +1247,7 @@ function App() {
       </aside>
     </div>}
     {pickerSong&&<div className="panel-backdrop" onClick={()=>setPickerSong(null)}><aside className="side-panel" onClick={e=>e.stopPropagation()}><header><div><span className="eyebrow">{trUi("YOUR PLAYLISTS")}</span><h2>{trUi("Add to playlist")}</h2></div><button className="icon-button" onClick={()=>setPickerSong(null)}><X size={22}/></button></header><p>{pickerSong.title} · {pickerSong.artist}</p><div className="queue-content">{(home?.playlists||[]).map(p=><button className="queue-item" key={p.id} disabled={playlistBusy} onClick={()=>addToPlaylist(p.id)}><ListMusic size={19}/><div><strong>{p.name}</strong><small>{p.songCount||0} songs</small></div><Plus size={19}/></button>)}{!(home?.playlists||[]).length&&<p>{trUi("Make your first playlist under Your Library.")}</p>}</div></aside></div>}
-    {panel&&<div className="panel-backdrop" onClick={()=>setPanel(null)}><aside className="side-panel" onClick={e=>e.stopPropagation()}><header><div><span className="eyebrow">{trUi("NOW PLAYING")}</span><h2>{panel==='queue'?'Up next':'Lyrics'}</h2></div><button className="icon-button" onClick={()=>setPanel(null)}><X size={22}/></button></header>{panel==='queue'?<div className="queue-manager">
+    {panel&&<div className="panel-backdrop" onClick={()=>setPanel(null)}><aside className="side-panel" onClick={e=>e.stopPropagation()}><header><div><span className="eyebrow">{trUi("NOW PLAYING")}</span><h2>{trUi(panel==='queue'?"Up next":"Lyrics")}</h2></div><button className="icon-button" onClick={()=>setPanel(null)}><X size={22}/></button></header>{panel==='queue'?<div className="queue-manager">
         <div className="queue-manager-toolbar"><p>{queue.length ? queue.length-currentIndex-1 : 0} upcoming · {queue.length} total</p>
           <button type="button" className="ghost-button" onClick={clearQueue} disabled={currentIndex>=queue.length-1}>{trUi("Clear upcoming")}</button></div>
         <div className="queue-content" aria-label={trUi("Playback queue")}>
