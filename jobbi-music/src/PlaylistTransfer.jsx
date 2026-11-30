@@ -525,7 +525,7 @@ export default function PlaylistTransfer({api,onLibrary,user}){
       </div>
     </div>
     {error&&<p className="inline-error" role="alert">{trUi(error)}</p>}
-    {autoResume&&<p className="import-notice" role="status">Automatic search retry scheduled for {new Date(autoResume.until).toLocaleTimeString()}. You can cancel it below. Leave this page open to continue automatically.</p>}
+    {autoResume&&<p className="import-notice" role="status">{trUi("Automatic search retry scheduled for")} {new Date(autoResume.until).toLocaleTimeString()}. {trUi("You can cancel it below. Leave this page open to continue automatically.")}</p>}
     {notice&&<p className="import-notice">{trUi(notice)}</p>}
     <div className="transfer-card" aria-label={trUi("Saved NAS collection imports")}>
       <div className="playlist-tools-row">
@@ -541,10 +541,10 @@ export default function PlaylistTransfer({api,onLibrary,user}){
             onClick={()=>{setSavedJobId(job.id);void refreshSavedJobs(job.id)}}>
             {job.filename}{job.id===savedJobId?' · Selected':''}
           </button>
-          <small>{job.status} · {job.completed}/{job.total} added · {job.queued} queued / awaiting indexing · {job.review} review · {job.pending} not checked</small>
+          <small>{trUi(job.status)} · {job.completed}/{job.total} {trUi("added ·")} {job.queued} {trUi("queued / awaiting indexing ·")} {job.review} {trUi("review ·")} {job.pending} {trUi("not checked")}</small>
           <progress value={job.completed} max={Math.max(1,job.total)}
             aria-label={'Songs actually added for '+job.filename}/>
-          <span className="transfer-status">{job.message}</span>
+          <span className="transfer-status">{trUi(job.message)}</span>
           {job.queued>0&&<p className="transfer-help">{trUi("Queued does not mean currently downloading. If the count has stopped changing, inspect actual transfers before retrying anything.")}</p>}
           <button type="button" className="playlist-tool-button"
             disabled={transferCheckBusy===job.id}
@@ -568,10 +568,10 @@ export default function PlaylistTransfer({api,onLibrary,user}){
                   <b>{transferChecks[job.id].counts.active}</b> actively downloading
                   {' · '}<b>{transferChecks[job.id].counts.waiting}</b> waiting for peers
                   {' · '}<b>{transferChecks[job.id].counts.indexing}</b> indexing / on NAS
-                  {' · '}<b>{transferChecks[job.id].counts.failed}</b> failed
-                  {' · '}<b>{transferChecks[job.id].counts.unconfirmed}</b> unconfirmed
-                  {' · '}<b>{transferChecks[job.id].counts.unknown}</b> unknown
-                  {' · '}<b>{transferChecks[job.id].counts.otherSource}</b>{trUi("alternative source")}</p>
+                  {' · '}<b>{transferChecks[job.id].counts.failed}</b> {trUi("failed")}
+                  {' · '}<b>{transferChecks[job.id].counts.unconfirmed}</b> {trUi("unconfirmed")}
+                  {' · '}<b>{transferChecks[job.id].counts.unknown}</b> {trUi("unknown")}
+                  {' · '}<b>{transferChecks[job.id].counts.otherSource}</b> {trUi("alternative source")}</p>
                 {transferChecks[job.id].fallback&&
                   <div className="transfer-card">
                     <strong>{trUi("Invidious fallback recordings")}</strong>
@@ -590,21 +590,21 @@ export default function PlaylistTransfer({api,onLibrary,user}){
                       <b>{transferChecks[job.id].fallback.counts.onNas}</b> MP3 files on NAS
                       {' · '}<b>{transferChecks[job.id].fallback.counts.active}</b> transferring
                       {' · '}<b>{transferChecks[job.id].fallback.counts.waiting}</b> waiting
-                      {' · '}<b>{transferChecks[job.id].fallback.counts.failed}</b> failed
-                      {' · '}<b>{transferChecks[job.id].fallback.counts.interrupted}</b> interrupted
-                      {' · '}<b>{transferChecks[job.id].fallback.counts.missing}</b> completed but file missing
-                      {' · '}<b>{transferChecks[job.id].fallback.counts.unconfirmed}</b> unconfirmed
-                      {' · '}<b>{transferChecks[job.id].fallback.counts.unknown}</b>{trUi("no import record")}</p>}
+                      {' · '}<b>{transferChecks[job.id].fallback.counts.failed}</b> {trUi("failed")}
+                      {' · '}<b>{transferChecks[job.id].fallback.counts.interrupted}</b> {trUi("interrupted")}
+                      {' · '}<b>{transferChecks[job.id].fallback.counts.missing}</b> {trUi("completed but file missing")}
+                      {' · '}<b>{transferChecks[job.id].fallback.counts.unconfirmed}</b> {trUi("unconfirmed")}
+                      {' · '}<b>{transferChecks[job.id].fallback.counts.unknown}</b> {trUi("no import record")}</p>}
                     <p className="transfer-help">{trUi("MP3 files still need correct tags and Navidrome indexing. Jobbi repairs known metadata mismatches without downloading duplicates.")}</p>
                     {transferChecks[job.id].fallback.examples?.slice(0,6).map((entry,i)=>
                       <div className="transfer-status" key={i}>
-                        {entry.title} — {entry.artist}: {entry.stage}
+                        {entry.title} — {entry.artist}: {trUi(entry.stage)}
                       </div>)}
                   </div>}
                 <p className="transfer-help">{trUi("Missing transfers are unconfirmed—not proof of failure. This check never cancels, duplicates, or deletes an import.")}</p>
                 {transferChecks[job.id].examples?.slice(0,8).map((entry,i)=>
                   <div className="transfer-status" key={i}>
-                    {entry.title} — {entry.artist}: {entry.reason}
+                    {entry.title} — {entry.artist}: {trUi(entry.reason)}
                   </div>)}
               </>}
           </div>}
@@ -642,8 +642,8 @@ export default function PlaylistTransfer({api,onLibrary,user}){
             className={'transfer-collection '+(selected===c.id?'selected':'')}
             onClick={()=>{setSelected(c.id);setShowAll(false)}}>
             <span>{c.kind==='favorites'?'♥':'♫'} {c.name}</span>
-            <small>{c.provider} · {n.total} tracks</small>
-            <small>{n.added+n.hearted} added · {n.queued+n.waiting} queued · {n.review+n.failed} need attention</small>
+            <small>{c.provider} · {n.total} {trUi("tracks")}</small>
+            <small>{n.added+n.hearted} {trUi("added ·")} {n.queued+n.waiting} {trUi("queued ·")} {n.review+n.failed} {trUi("need attention")}</small>
           </button>
         })}
       </div>
@@ -651,8 +651,8 @@ export default function PlaylistTransfer({api,onLibrary,user}){
         <h2>{current.kind==='favorites'?<Heart size={19}/>:<Music2 size={19}/>}
           {current.kind==='favorites'?trUi('Import into Jobbi Favorites'):current.name}</h2>
         <p className="transfer-help">{current.kind==='favorites'
-          ?'Each confirmed song gets a heart, not a new playlist.'
-          :'Create or populate its own Navidrome playlist. Songs are added as they become available.'}
+          ?trUi('Each confirmed song gets a heart, not a new playlist.')
+          :trUi('Create or populate its own Navidrome playlist. Songs are added as they become available.')}
           {current.destinationId?' Destination playlist created.':''}</p>
         <div className="transfer-stats">
           <span><b>{totals?.total}</b> {trUi("total")}</span>
@@ -724,12 +724,12 @@ export default function PlaylistTransfer({api,onLibrary,user}){
                   onClick={async()=>{setWorking(true);try{await queue(current,row)}
                     catch(e){setError(e.message)}finally{setWorking(false)}}}>
                   <ArrowDownToLine size={16}/> Queue {row.candidate?.format||'audio'}</button>:
-                <span className="transfer-stage">{row.status}</span>}
+                <span className="transfer-stage">{trUi(row.status)}</span>}
             </div>
           )}
         </div>
         {current.tracks.length>100&&!showAll&&<button type="button" className="playlist-tool-button"
-          onClick={()=>setShowAll(true)}>Show all {current.tracks.length} song entries</button>}
+          onClick={()=>setShowAll(true)}>Show all {current.tracks.length} {trUi("song entries")}</button>}
       </div>}
     </>}
     {!collections.length&&<div className="transfer-empty">

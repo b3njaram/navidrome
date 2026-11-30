@@ -70,7 +70,7 @@ export default function NowPlaying({
             <div className="immersive-art-glow"/>
           </div>
           <div className="immersive-track-head">
-            <div className="immersive-title"><h2 title={track.title}>{track.title||'Unknown track'}</h2><button className="immersive-artist-link" title={trUi("More songs by this artist")} onClick={onArtist}>{track.artist||'Unknown artist'}</button></div>
+            <div className="immersive-title"><h2 title={track.title}>{track.title||trUi('Unknown track')}</h2><button className="immersive-artist-link" title={trUi("More songs by this artist")} onClick={onArtist}>{track.artist||trUi('Unknown artist')}</button></div>
             <button className={`immersive-like ${favorited?'hearted':''}`} aria-label={trUi(favorited?"Remove favorite":"Add favorite")} onClick={onFavorite}><Heart size={24} fill={favorited?'currentColor':'none'}/></button>
           </div>
           <div className="immersive-seek"><input aria-label={trUi("Seek in song")} type="range" min="0" max={Math.max(length,1)} step=".1" value={cappedPosition(position,length)} style={{'--seek-progress':progressPercent(position,length)+'%'}} disabled={!length} onChange={e=>onSeek(Number(e.target.value))}/><div><span>{duration(position)}</span><span>-{duration(Math.max(0,length-position))}</span></div></div>
@@ -89,19 +89,19 @@ export default function NowPlaying({
         </section>
         <section className={`immersive-detail ${mode==='artwork'?'immersive-detail-artwork':''}`}>
           {mode==='lyrics'?<div className="immersive-lyrics">
-            <div className="immersive-detail-label"><Mic2 size={17}/> {trUi("LYRICS")} <span>{lyrics?.synced?'LIVE SYNC':'SCROLL TO READ'}</span></div>
+            <div className="immersive-detail-label"><Mic2 size={17}/> {trUi("LYRICS")} <span>{trUi(lyrics?.synced?'LIVE SYNC':'SCROLL TO READ')}</span></div>
             {lyricsLoading?<div className="immersive-lyrics-empty">{trUi("Finding lyrics for this song…")}</div>:
               lyrics?.available?<div className={`immersive-lyrics-scroll ${lyrics.synced?'sync':''}`} aria-label={trUi("Song lyrics")}>
                 {lines.map((line,i)=><button key={i} ref={el=>lyricRefs.current[i]=el}
                   className={`immersive-lyric-line ${lyrics.synced&&i===lineIndex?'active':''} ${lyrics.synced&&i<lineIndex?'past':''}`}
-                  onClick={()=>line.at!==null&&onSeek(line.at/1000)} title={line.at!==null?'Jump to this line':undefined}>{line.text||'♪'}</button>)}
+                  onClick={()=>line.at!==null&&onSeek(line.at/1000)} title={line.at!==null?trUi('Jump to this line'):undefined}>{line.text||'♪'}</button>)}
                 <div className="immersive-lyrics-end">♪</div>
               </div>:
               <div className="immersive-lyrics-empty"><Mic2 size={40}/><h3>{trUi("No lyrics available yet")}</h3><p>{trUi("Navidrome can read embedded lyrics and matching .lrc files beside music tracks. If lyrics aren't indexed yet, refresh the library after adding them.")}</p></div>}
             <div className="immersive-lyrics-foot">{trUi("Lyrics supplied by your private Navidrome library")}</div>
           </div>:mode==='queue'?<div className="immersive-queue">
             <div className="immersive-detail-label"><ListMusic size={17}/> {trUi("UP NEXT")} <span>{Math.max(0,queue.length-currentIndex-1)} UPCOMING</span></div>
-            <div className="immersive-queue-toolbar"><span>{queue.length} tracks · songs added manually play in order</span>
+            <div className="immersive-queue-toolbar"><span>{queue.length} {trUi("tracks · songs added manually play in order")}</span>
               <button type="button" onClick={onClear} disabled={currentIndex>=queue.length-1}>{trUi("Clear upcoming")}</button>
             </div>
             <div className="immersive-queue-items">{queue.map((item,i)=><div key={item.id+'-'+i}
