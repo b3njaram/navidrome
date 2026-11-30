@@ -56,7 +56,7 @@ function complete(state){
   const value=lower(state?.state||state?.status);
   return state?.isComplete===true||state?.completed===true||['completed','complete','cancelled','timedout','timed out','failed'].includes(value);
 }
-export async function searchSlskd({url,key,query,searchTimeoutMs=18000,onProgress}){
+export async function searchSlskd({url,key,query,searchTimeoutMs=22000,onProgress}){
   if(!/^https?:\/\//.test(url)||!key)throw new Error('slskd URL or API key is not configured');
   const base=url.replace(/\/$/,'');
   const body={searchText:query,searchTimeout:searchTimeoutMs,responseLimit:140,fileLimit:5000,filterResponses:false};
@@ -65,9 +65,19 @@ export async function searchSlskd({url,key,query,searchTimeoutMs=18000,onProgres
   if(typeof id!=='string'||!/^[a-zA-Z0-9-]{10,80}$/.test(id))throw new Error('slskd did not return a valid search identifier');
   const startedAt=Date.now();
   const responses=new Map();
-  let state=started,attempts=0,rawPeerCount=0,completeEmptyPasses=0;
+  let state=started,attempts=0,rawPeerCount=0,completePasses=0;
+  function addPeer(peer){
+    const name=first(peer.username,peer.userName,peer.user?.username,peer.user);
+    if(typeof name!=='string'||!name)return;
+    const old=responses.get(name);
+    const files=new Map();
+    for(const f of [...(old?.files||[]),...(first(peer.files,peer.fileList,peer.items,peer.results,[])||[])]){
+      const filename=first(f.filename,f.fileName,f.name,f.path);if(typeof filename==='string')files.set(filename,f);
+    }
+    responses.set(name,{...old,...peer,username:name,files:[...files.values()]});
+  }
   try {
-    while(attempts<18 && Date.now()-startedAt<26000){
+    while(attempts<24 && Date.now()-startedAt<32000){
       attempts++;
       await wait(attempts===1?1200:1100);
       const returned=await jsonRequest(`${base}/api/v0/searches/${encodeURIComponent(id)}/responses`,{key,timeout:8000});
@@ -76,8 +86,7 @@ export async function searchSlskd({url,key,query,searchTimeoutMs=18000,onProgres
         Array.isArray(returned?.items)?returned.items:[];
       if(Array.isArray(batch))for(const peer of batch){
         rawPeerCount++;
-        const name=first(peer.username,peer.userName,peer.user?.username,peer.user);
-        if(name)responses.set(String(name),peer);
+        addPeer(peer);
       }
       if(attempts%3===0||(!responses.size&&attempts>=12)){
         try{
@@ -86,8 +95,7 @@ export async function searchSlskd({url,key,query,searchTimeoutMs=18000,onProgres
           const embedded=Array.isArray(extra.responses)?extra.responses:[];
           for(const peer of embedded){
             rawPeerCount++;
-            const name=first(peer.username,peer.userName,peer.user?.username,peer.user);
-            if(name)responses.set(String(name),peer);
+            addPeer(peer);
           }
         }catch(e){if(e.httpStatus!==404)throw e;}
       }
@@ -95,7 +103,7 @@ export async function searchSlskd({url,key,query,searchTimeoutMs=18000,onProgres
       // Older slskd versions can finalize a search before all peer responses
       // are flushed to the API database. Allow two extra polls if empty.
       if(complete(state)){
-        if(responses.size||++completeEmptyPasses>=3)break;
+        if(++completePasses>=3)break;
       }
     }
     const normalized=normalizeSlskdResponses([...responses.values()],query);

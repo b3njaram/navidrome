@@ -1,3 +1,4 @@
+import {useLanguage} from './i18n.jsx';
 import React,{useCallback,useEffect,useState} from 'react';
 import {Users,UserPlus,UserCheck,UserX,Search,Globe2,LockKeyhole,HeartHandshake,
   Plus,Music2,Play,Trash2,RefreshCw,Camera,Upload,Check,ArrowLeft,ShieldCheck,
@@ -8,6 +9,7 @@ import {prepareImageUpload} from './image-upload.js';
 const root='/api/social';
 const apiPath=(suffix)=>root+suffix;
 function SocialAvatar({person,size=42,version=0}){
+  const {trUi}=useLanguage();
   const name=person?.username||'';
   return <span className="social-avatar" style={{width:size,height:size,fontSize:Math.max(14,size/3)}} aria-label={name+' profile picture'}>
     {person?.has_avatar?<img src={apiPath('/profiles/'+encodeURIComponent(name)+'/avatar?v='+version)} alt=""/>:
@@ -15,6 +17,7 @@ function SocialAvatar({person,size=42,version=0}){
   </span>;
 }
 function PlaylistTile({entry,onOpen}){
+  const {trUi}=useLanguage();
   return <button className="social-playlist-tile" onClick={()=>onOpen(entry.id)}>
     <span className="social-playlist-icon"><ListMusic size={26}/></span>
     <strong>{entry.title}</strong>
@@ -25,10 +28,12 @@ function PlaylistTile({entry,onOpen}){
 }
 const initialPlaylist={title:'',description:'',visibility:'private'};
 function CardTitle({icon:Icon,title,subtitle,action}){
+  const {trUi}=useLanguage();
   return <div className="social-card-title"><span className="social-title-icon"><Icon size={19}/></span>
     <div><h2>{title}</h2>{subtitle&&<p>{subtitle}</p>}</div>{action&&<span className="social-card-action">{action}</span>}</div>;
 }
 export default function SocialSpace({api,user,playTracks,onSave,nativePlaylists=[],initialPlaylistId,onProfileUpdate=()=>{},onDiscoverMusic=()=>{}}){
+  const {trUi}=useLanguage();
   const [overview,setOverview]=useState(null),[tab,setTab]=useState('discover');
   const [profileName,setProfileName]=useState(''),[profile,setProfile]=useState(null),[profileDraft,setProfileDraft]=useState(null);
   const [currentId,setCurrentId]=useState(null),[playlist,setPlaylist]=useState(null);
@@ -196,125 +201,125 @@ export default function SocialSpace({api,user,playTracks,onSave,nativePlaylists=
   const canEdit=Boolean(owner||playlist?.playlist?.can_edit);
   const avatar=(p,size=42)=><SocialAvatar person={p} size={size} version={avatarVersion}/>;
   return <section className="social-page">
-    <div className="social-intro"><div><div className="eyebrow"><HeartHandshake size={15}/> CONNECT THROUGH MUSIC</div>
-      <h1>Music is better <em>together.</em></h1>
-      <p>Find friends, build shared playlists and mix your favorites. Your private library stays yours.</p></div>
-      {mine&&<button className="social-me" onClick={()=>openProfile(user.username)}>{avatar(mine,46)}<span><strong>{mine.display_name}</strong><small>My profile</small></span><ChevronRight size={17}/></button>}
+    <div className="social-intro"><div><div className="eyebrow"><HeartHandshake size={15}/> {trUi("CONNECT THROUGH MUSIC")}</div>
+      <h1>{trUi("Music is better")} <em>{trUi("together.")}</em></h1>
+      <p>{trUi("Find friends, build shared playlists and mix your favorites. Your private library stays yours.")}</p></div>
+      {mine&&<button className="social-me" onClick={()=>openProfile(user.username)}>{avatar(mine,46)}<span><strong>{mine.display_name}</strong><small>{trUi("My profile")}</small></span><ChevronRight size={17}/></button>}
     </div>
-    <div className="social-tabs" role="navigation" aria-label="Community pages">
+    <div className="social-tabs" role="navigation" aria-label={trUi("Community pages")}>
       {[['discover','Discover',Globe2],['friends','Friends',Users],['playlists','Playlists',ListMusic],['blends','Blends',Sparkles],['profile','My profile',UserRound]].map(([id,label,Icon])=>
         <button key={id} className={tab===id||tab==='playlist'&&id==='playlists'?'active':''}
           onClick={()=>id==='profile'?openProfile(user.username):(setTab(id),setCurrentId(null))}><Icon size={16}/>{label}{id==='friends'&&(overview?.incoming?.length||0)+(overview?.playlistInvitations?.length||0)>0&&<span className="social-count">{(overview?.incoming?.length||0)+(overview?.playlistInvitations?.length||0)}</span>}</button>)}
     </div>
-    {error&&<div className="social-alert" role="alert"><X size={17}/>{error}<button onClick={()=>setError('')} aria-label="Dismiss"><X size={15}/></button></div>}
+    {error&&<div className="social-alert" role="alert"><X size={17}/>{error}<button onClick={()=>setError('')} aria-label={trUi("Dismiss")}><X size={15}/></button></div>}
     {notice&&<div className="social-good" role="status"><Check size={17}/>{notice}</div>}
-    {!overview&&<div className="social-loading"><RefreshCw size={20}/> Loading community…</div>}
+    {!overview&&<div className="social-loading"><RefreshCw size={20}/> {trUi("Loading community…")}</div>}
 
     {tab==='discover'&&overview&&<div className="social-columns">
-      <div className="social-card social-music-discovery"><CardTitle icon={Search} title="Find new music" subtitle="Search beyond your library using Soulseek"/>
-        <p>Find music beyond your library. Signed-in listeners can directly import permitted audio with fair-use limits.</p>
-        <button className="social-primary" onClick={onDiscoverMusic}><Search size={16}/> Open music discovery</button>
+      <div className="social-card social-music-discovery"><CardTitle icon={Search} title={trUi("Find new music")} subtitle={trUi("Search beyond your library using Soulseek")}/>
+        <p>{trUi("Find music beyond your library. Signed-in listeners can directly import permitted audio with fair-use limits.")}</p>
+        <button className="social-primary" onClick={onDiscoverMusic}><Search size={16}/> {trUi("Open music discovery")}</button>
       </div>
       <div className="social-section">
-        <CardTitle icon={Globe2} title="Public playlists" subtitle="Shared with everyone signed into Jobbi Music"/>
-        <div className="social-playlist-grid">{overview.discover?.length?overview.discover.map(p=><PlaylistTile key={p.id} entry={p} onOpen={loadPlaylist}/>):<div className="social-empty">No public playlists yet. Be the first to share one.</div>}</div>
+        <CardTitle icon={Globe2} title={trUi("Public playlists")} subtitle={trUi("Shared with everyone signed into Jobbi Music")}/>
+        <div className="social-playlist-grid">{overview.discover?.length?overview.discover.map(p=><PlaylistTile key={p.id} entry={p} onOpen={loadPlaylist}/>):<div className="social-empty">{trUi("No public playlists yet. Be the first to share one.")}</div>}</div>
       </div>
       <div className="social-card">
-        <CardTitle icon={Search} title="Find people" subtitle="Search registered Jobbi Music profiles"/>
+        <CardTitle icon={Search} title={trUi("Find people")} subtitle={trUi("Search registered Jobbi Music profiles")}/>
         <form className="social-inline" onSubmit={e=>{e.preventDefault();searchPeople()}}>
-          <input aria-label="Find users" placeholder="Search usernames…" value={query} onChange={e=>setQuery(e.target.value)} maxLength={60}/>
-          <button className="social-primary" type="submit" disabled={busy||searching}><Search size={16}/> Search</button>
+          <input aria-label={trUi("Find users")} placeholder={trUi("Search usernames…")} value={query} onChange={e=>setQuery(e.target.value)} maxLength={60}/>
+          <button className="social-primary" type="submit" disabled={busy||searching}><Search size={16}/> {trUi("Search")}</button>
         </form>
         {people.map(p=><div className="social-person" key={p.username}>
           {avatar(p)}<div><strong>{p.display_name}</strong><small>@{p.username}</small></div>
-          <button className="social-outline" onClick={()=>openProfile(p.username)}>View</button>
+          <button className="social-outline" onClick={()=>openProfile(p.username)}>{trUi("View")}</button>
           <button className="social-icon" aria-label={'Add '+p.username+' as friend'} onClick={()=>sendRequest(p.username)} disabled={busy}><UserPlus size={19}/></button>
         </div>)}
-        <div className="social-note"><LockKeyhole size={17}/> Public means visible to signed-in users only. Your private playlists and listening history are never published automatically.</div>
+        <div className="social-note"><LockKeyhole size={17}/> {trUi("Public means visible to signed-in users only. Your private playlists and listening history are never published automatically.")}</div>
       </div>
     </div>}
     {tab==='friends'&&overview&&<div className="social-columns">
       <div className="social-card">
-        <CardTitle icon={Users} title={'My friends · '+friends.length} subtitle="Share playlists and create blends together"/>
-        {friends.length===0&&<div className="social-empty">No friends yet. Find someone on the Discover tab.</div>}
+        <CardTitle icon={Users} title={'My friends · '+friends.length} subtitle={trUi("Share playlists and create blends together")}/>
+        {friends.length===0&&<div className="social-empty">{trUi("No friends yet. Find someone on the Discover tab.")}</div>}
         {friends.map(p=><div className="social-person" key={p.username}>{avatar(p)}
           <div><strong>{p.display_name}</strong><small>@{p.username} {p.blend_opt_in?'· Blend ready':''}</small></div>
-          <button className="social-outline" onClick={()=>openProfile(p.username)}>Profile</button>
-          <button className="social-icon" title="Remove friend" onClick={()=>unfriend(p.username)} disabled={busy}><UserX size={18}/></button>
+          <button className="social-outline" onClick={()=>openProfile(p.username)}>{trUi("Profile")}</button>
+          <button className="social-icon" title={trUi("Remove friend")} onClick={()=>unfriend(p.username)} disabled={busy}><UserX size={18}/></button>
         </div>)}
       </div>
       <div className="social-card">
-        <CardTitle icon={UserPlus} title="Playlist invitations" subtitle="Accept a collaboration invitation to start adding songs"/>
+        <CardTitle icon={UserPlus} title={trUi("Playlist invitations")} subtitle={trUi("Accept a collaboration invitation to start adding songs")}/>
         {overview.playlistInvitations?.length?overview.playlistInvitations.map(invite=><div className="social-invitation" key={invite.id}>
           <div><strong>{invite.title}</strong><small>Invited by @{invite.sender} · {invite.can_edit?'Can add and remove tracks':'Listen-only access'}</small></div>
-          <div className="social-invite-actions"><button className="social-outline" disabled={busy} onClick={()=>respondInvite(invite.id,false)}><X size={15}/> Decline</button><button className="social-primary" disabled={busy} onClick={()=>respondInvite(invite.id,true)}><Check size={15}/> Accept</button></div>
-        </div>):<p className="social-empty">No playlist invitations yet.</p>}
+          <div className="social-invite-actions"><button className="social-outline" disabled={busy} onClick={()=>respondInvite(invite.id,false)}><X size={15}/> {trUi("Decline")}</button><button className="social-primary" disabled={busy} onClick={()=>respondInvite(invite.id,true)}><Check size={15}/> {trUi("Accept")}</button></div>
+        </div>):<p className="social-empty">{trUi("No playlist invitations yet.")}</p>}
       </div>
       <div className="social-card">
-        <CardTitle icon={UserPlus} title="Friend requests" subtitle="Only accepted requests grant friendship"/>
+        <CardTitle icon={UserPlus} title={trUi("Friend requests")} subtitle={trUi("Only accepted requests grant friendship")}/>
         {overview.incoming?.length>0?overview.incoming.map(p=><div className="social-person" key={p.username}>{avatar(p)}<div><strong>{p.display_name}</strong><small>@{p.username} wants to connect</small></div>
-          <button className="social-outline" onClick={()=>answer(p.username,false)} disabled={busy}>Decline</button>
-          <button className="social-primary" onClick={()=>answer(p.username,true)} disabled={busy}><Check size={15}/> Accept</button>
-        </div>):<p className="social-empty">No new requests.</p>}
-        {!!overview.outgoing?.length&&<><h3 className="social-subtitle">Sent requests</h3>{overview.outgoing.map(p=><p className="social-secondary" key={p.username}>@{p.username} · Pending</p>)}</>}
+          <button className="social-outline" onClick={()=>answer(p.username,false)} disabled={busy}>{trUi("Decline")}</button>
+          <button className="social-primary" onClick={()=>answer(p.username,true)} disabled={busy}><Check size={15}/> {trUi("Accept")}</button>
+        </div>):<p className="social-empty">{trUi("No new requests.")}</p>}
+        {!!overview.outgoing?.length&&<><h3 className="social-subtitle">{trUi("Sent requests")}</h3>{overview.outgoing.map(p=><p className="social-secondary" key={p.username}>@{p.username} · Pending</p>)}</>}
       </div>
     </div>}
     {tab==='playlists'&&overview&&<div>
-      {!!overview.playlistInvitations?.length&&<section className="social-card social-playlist-inbox"><CardTitle icon={UserPlus} title="You're invited to collaborate" subtitle="Accept to start creating playlists together"/>
+      {!!overview.playlistInvitations?.length&&<section className="social-card social-playlist-inbox"><CardTitle icon={UserPlus} title={trUi("You're invited to collaborate")} subtitle={trUi("Accept to start creating playlists together")}/>
         {overview.playlistInvitations.map(invite=><div className="social-invitation" key={invite.id}>
           <div><strong>{invite.title}</strong><small>From @{invite.sender} · {invite.can_edit?'Can add/remove songs':'Listen only'}</small></div>
-          <div className="social-invite-actions"><button className="social-outline" disabled={busy} onClick={()=>respondInvite(invite.id,false)}><X size={15}/> Decline</button><button className="social-primary" disabled={busy} onClick={()=>respondInvite(invite.id,true)}><Check size={15}/> Accept</button></div>
+          <div className="social-invite-actions"><button className="social-outline" disabled={busy} onClick={()=>respondInvite(invite.id,false)}><X size={15}/> {trUi("Decline")}</button><button className="social-primary" disabled={busy} onClick={()=>respondInvite(invite.id,true)}><Check size={15}/> {trUi("Accept")}</button></div>
         </div>)}
       </section>}
       <div className="social-columns">
-        <div className="social-card"><CardTitle icon={Plus} title="Create shared playlist" subtitle="Invite people while creating — they choose whether to join"/>
+        <div className="social-card"><CardTitle icon={Plus} title={trUi("Create shared playlist")} subtitle={trUi("Invite people while creating — they choose whether to join")}/>
           <form className="social-form" onSubmit={e=>{e.preventDefault();createPlaylist()}}>
-            <label>Playlist name<input required maxLength={100} value={createForm.title} onChange={e=>setCreateForm(p=>({...p,title:e.target.value}))} placeholder="Our favorite songs"/></label>
-            <label>Description<textarea rows={2} maxLength={300} value={createForm.description} onChange={e=>setCreateForm(p=>({...p,description:e.target.value}))} placeholder="A little something about this mix"/></label>
-            <label>Visibility<select value={createForm.visibility} onChange={e=>setCreateForm(p=>({...p,visibility:e.target.value}))}><option value="private">Private — only me and accepted collaborators</option><option value="public">Public — all signed-in users</option></select></label>
+            <label>{trUi("Playlist name")}<input required maxLength={100} value={createForm.title} onChange={e=>setCreateForm(p=>({...p,title:e.target.value}))} placeholder={trUi("Our favorite songs")}/></label>
+            <label>{trUi("Description")}<textarea rows={2} maxLength={300} value={createForm.description} onChange={e=>setCreateForm(p=>({...p,description:e.target.value}))} placeholder={trUi("A little something about this mix")}/></label>
+            <label>{trUi("Visibility")}<select value={createForm.visibility} onChange={e=>setCreateForm(p=>({...p,visibility:e.target.value}))}><option value="private">{trUi("Private — only me and accepted collaborators")}</option><option value="public">{trUi("Public — all signed-in users")}</option></select></label>
             <div className="social-collaborator-compose">
               <label>Invite a collaborator (optional)
-                <input list="jobbi-friend-suggestions" aria-label="Invite collaborator username" value={createInviteName} onChange={e=>setCreateInviteName(e.target.value)} placeholder="Their Jobbi Music username" maxLength={80}/>
+                <input list="jobbi-friend-suggestions" aria-label={trUi("Invite collaborator username")} value={createInviteName} onChange={e=>setCreateInviteName(e.target.value)} placeholder={trUi("Their Jobbi Music username")} maxLength={80}/>
               </label>
               <datalist id="jobbi-friend-suggestions">{friends.map(f=><option key={f.username} value={f.username}>{f.display_name}</option>)}</datalist>
-              <label className="social-checkbox"><input type="checkbox" checked={createInviteEdit} onChange={e=>setCreateInviteEdit(e.target.checked)}/> Allow this person to add and remove tracks</label>
-              <button className="social-outline" type="button" onClick={addCreationInvite} disabled={busy||!createInviteName.trim()}><UserPlus size={16}/> Add to invitation list</button>
-              {createInvites.length>0&&<div className="social-pending-invites" aria-label="People to invite">{createInvites.map(entry=><span className="social-invite-chip" key={entry.username}>@{entry.username} · {entry.canEdit?'Can edit':'Listen only'}<button type="button" aria-label={'Remove invitation for '+entry.username} onClick={()=>setCreateInvites(all=>all.filter(i=>i.username!==entry.username))}><X size={15}/></button></span>)}</div>}
-              <p className="social-secondary">You can invite multiple people. Invitations are private and require each person to accept before they join.</p>
+              <label className="social-checkbox"><input type="checkbox" checked={createInviteEdit} onChange={e=>setCreateInviteEdit(e.target.checked)}/> {trUi("Allow this person to add and remove tracks")}</label>
+              <button className="social-outline" type="button" onClick={addCreationInvite} disabled={busy||!createInviteName.trim()}><UserPlus size={16}/> {trUi("Add to invitation list")}</button>
+              {createInvites.length>0&&<div className="social-pending-invites" aria-label={trUi("People to invite")}>{createInvites.map(entry=><span className="social-invite-chip" key={entry.username}>@{entry.username} · {entry.canEdit?'Can edit':'Listen only'}<button type="button" aria-label={'Remove invitation for '+entry.username} onClick={()=>setCreateInvites(all=>all.filter(i=>i.username!==entry.username))}><X size={15}/></button></span>)}</div>}
+              <p className="social-secondary">{trUi("You can invite multiple people. Invitations are private and require each person to accept before they join.")}</p>
             </div>
             <button className="social-primary" disabled={busy} type="submit"><Plus size={17}/> Create playlist{createInvites.length?' & send invitations':''}</button>
           </form>
         </div>
-        <div className="social-card"><CardTitle icon={Upload} title="Share a Navidrome playlist" subtitle="Copy one of your personal playlists into the social collection"/>
+        <div className="social-card"><CardTitle icon={Upload} title={trUi("Share a Navidrome playlist")} subtitle={trUi("Copy one of your personal playlists into the social collection")}/>
           <form className="social-form" onSubmit={e=>{e.preventDefault();importPlaylist()}}>
-            <label>My personal playlist<select value={importId} onChange={e=>setImportId(e.target.value)}><option value="">Choose a playlist</option>
+            <label>{trUi("My personal playlist")}<select value={importId} onChange={e=>setImportId(e.target.value)}><option value="">{trUi("Choose a playlist")}</option>
               {nativePlaylists.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
-            <p className="social-secondary">Imported playlists start private. Changes to the shared copy won't modify your original Navidrome playlist.</p>
-            <button className="social-outline" disabled={busy||!importId} type="submit"><Share2 size={16}/> Import private copy</button>
+            <p className="social-secondary">{trUi("Imported playlists start private. Changes to the shared copy won't modify your original Navidrome playlist.")}</p>
+            <button className="social-outline" disabled={busy||!importId} type="submit"><Share2 size={16}/> {trUi("Import private copy")}</button>
           </form>
         </div>
       </div>
       <div className="social-section"><CardTitle icon={ListMusic} title={'Created by you · '+own.length}/>
-        <div className="social-playlist-grid">{own.length?own.map(p=><PlaylistTile key={p.id} entry={p} onOpen={loadPlaylist}/>):<div className="social-empty">Create a playlist to start sharing music.</div>}</div>
+        <div className="social-playlist-grid">{own.length?own.map(p=><PlaylistTile key={p.id} entry={p} onOpen={loadPlaylist}/>):<div className="social-empty">{trUi("Create a playlist to start sharing music.")}</div>}</div>
       </div>
       <div className="social-section"><CardTitle icon={HeartHandshake} title={'Shared with you · '+shared.length}/>
-        <div className="social-playlist-grid">{shared.length?shared.map(p=><PlaylistTile key={p.id} entry={p} onOpen={loadPlaylist}/>):<div className="social-empty">Playlists shared by friends will appear here.</div>}</div>
+        <div className="social-playlist-grid">{shared.length?shared.map(p=><PlaylistTile key={p.id} entry={p} onOpen={loadPlaylist}/>):<div className="social-empty">{trUi("Playlists shared by friends will appear here.")}</div>}</div>
       </div>
     </div>}
     {tab==='blends'&&overview&&<div className="social-columns">
-      <div className="social-card"><CardTitle icon={Sparkles} title="Your blend preferences" subtitle="Blend only the favorites you explicitly choose to share"/>
-        <p className="social-secondary">A blend alternates favorites from two accepted friends. You control whether your favorites are available for blending.</p>
-        <div className="social-permission">{mine.blend_opt_in?<><Check size={19}/> Favorite sharing is enabled</>:<><LockKeyhole size={19}/> Favorite sharing is off</>}</div>
+      <div className="social-card"><CardTitle icon={Sparkles} title={trUi("Your blend preferences")} subtitle={trUi("Blend only the favorites you explicitly choose to share")}/>
+        <p className="social-secondary">{trUi("A blend alternates favorites from two accepted friends. You control whether your favorites are available for blending.")}</p>
+        <div className="social-permission">{mine.blend_opt_in?<><Check size={19}/> {trUi("Favorite sharing is enabled")}</>:<><LockKeyhole size={19}/> {trUi("Favorite sharing is off")}</>}</div>
         <button className="social-primary" disabled={busy} onClick={contribute}><RefreshCw size={16}/> {mine.blend_opt_in?'Refresh my favorite picks':'Share my favorites for blends'}</button>
-        {mine.blend_opt_in&&<button className="social-outline" disabled={busy} onClick={optOut}>Opt out and remove my blends</button>}
+        {mine.blend_opt_in&&<button className="social-outline" disabled={busy} onClick={optOut}>{trUi("Opt out and remove my blends")}</button>}
       </div>
-      <div className="social-card"><CardTitle icon={Heart} title="Create a two-person blend" subtitle="Both friends must opt in first"/>
+      <div className="social-card"><CardTitle icon={Heart} title={trUi("Create a two-person blend")} subtitle={trUi("Both friends must opt in first")}/>
         <form className="social-form" onSubmit={e=>{e.preventDefault();makeBlend()}}>
-          <label>Blend with<select value={blendFriend} onChange={e=>setBlendFriend(e.target.value)}>
-            <option value="">Choose a friend</option>{friends.filter(p=>p.blend_opt_in).map(p=><option value={p.username} key={p.username}>{p.display_name} (@{p.username})</option>)}</select></label>
-          <button className="social-primary" disabled={busy||!blendFriend||!mine.blend_opt_in} type="submit"><Sparkles size={17}/> Make blend</button>
+          <label>{trUi("Blend with")}<select value={blendFriend} onChange={e=>setBlendFriend(e.target.value)}>
+            <option value="">{trUi("Choose a friend")}</option>{friends.filter(p=>p.blend_opt_in).map(p=><option value={p.username} key={p.username}>{p.display_name} (@{p.username})</option>)}</select></label>
+          <button className="social-primary" disabled={busy||!blendFriend||!mine.blend_opt_in} type="submit"><Sparkles size={17}/> {trUi("Make blend")}</button>
         </form>
-        <p className="social-secondary">Blends always stay private. Either person can refresh the mix. Opting out removes shared blend content.</p>
+        <p className="social-secondary">{trUi("Blends always stay private. Either person can refresh the mix. Opting out removes shared blend content.")}</p>
         <div className="social-playlist-grid">{overview.playlists?.filter(p=>p.kind==='blend').map(p=><PlaylistTile key={p.id} entry={p} onOpen={loadPlaylist}/>)}</div>
       </div>
     </div>}
@@ -323,79 +328,79 @@ export default function SocialSpace({api,user,playTracks,onSave,nativePlaylists=
         <CardTitle icon={UserRound} title={profile?.profile?.display_name||'User profile'} subtitle={'@'+(profileName||user.username)}/>
         {profile&&<><div className="social-profilehero">{avatar(profile.profile,92)}
           <div><strong>{profile.profile.display_name}</strong><small>@{profile.profile.username}</small><p>{profile.profile.bio||'Music says it all.'}</p></div></div>
-          <div className="social-stat-grid"><div><b>{profile.stats.playlists_created}</b><span>Visible playlists created</span></div><div><b>{profile.stats.songs_added}</b><span>Songs added to visible playlists</span></div></div>
-          {profile.profile.username!==user.username.toLowerCase()&&!profile.isFriend&&<button className="social-primary" onClick={()=>sendRequest(profile.profile.username)} disabled={busy}><UserPlus size={16}/> Send friend request</button>}
+          <div className="social-stat-grid"><div><b>{profile.stats.playlists_created}</b><span>{trUi("Visible playlists created")}</span></div><div><b>{profile.stats.songs_added}</b><span>{trUi("Songs added to visible playlists")}</span></div></div>
+          {profile.profile.username!==user.username.toLowerCase()&&!profile.isFriend&&<button className="social-primary" onClick={()=>sendRequest(profile.profile.username)} disabled={busy}><UserPlus size={16}/> {trUi("Send friend request")}</button>}
           {profile.profile.username===user.username.toLowerCase()&&<><div className="social-divider"/>
-            <label className="social-avatar-upload"><Camera size={16}/> Change profile picture<input type="file" accept="image/*,.heic,.heif" onChange={uploadAvatar} disabled={busy}/></label>
-            {profile.profile.has_avatar&&<button className="social-outline" onClick={removeAvatar} disabled={busy}>Remove picture</button>}
-            <div className="social-form"><label>Display name<input maxLength={80} value={profileDraft?.displayName||''} onChange={e=>setProfileDraft(p=>({...p,displayName:e.target.value}))}/></label>
-              <label>About you<textarea rows={3} maxLength={300} value={profileDraft?.bio||''} onChange={e=>setProfileDraft(p=>({...p,bio:e.target.value}))}/></label>
-              <label className="social-checkbox"><input type="checkbox" checked={profileDraft?.discoverable??true} onChange={e=>setProfileDraft(p=>({...p,discoverable:e.target.checked}))}/> Allow other users to find my profile</label>
-              <button className="social-primary" onClick={saveProfile} disabled={busy||!profileDraft?.displayName?.trim()}><Check size={16}/> Save profile</button>
+            <label className="social-avatar-upload"><Camera size={16}/> {trUi("Change profile picture")}<input type="file" accept="image/*,.heic,.heif" onChange={uploadAvatar} disabled={busy}/></label>
+            {profile.profile.has_avatar&&<button className="social-outline" onClick={removeAvatar} disabled={busy}>{trUi("Remove picture")}</button>}
+            <div className="social-form"><label>{trUi("Display name")}<input maxLength={80} value={profileDraft?.displayName||''} onChange={e=>setProfileDraft(p=>({...p,displayName:e.target.value}))}/></label>
+              <label>{trUi("About you")}<textarea rows={3} maxLength={300} value={profileDraft?.bio||''} onChange={e=>setProfileDraft(p=>({...p,bio:e.target.value}))}/></label>
+              <label className="social-checkbox"><input type="checkbox" checked={profileDraft?.discoverable??true} onChange={e=>setProfileDraft(p=>({...p,discoverable:e.target.checked}))}/> {trUi("Allow other users to find my profile")}</label>
+              <button className="social-primary" onClick={saveProfile} disabled={busy||!profileDraft?.displayName?.trim()}><Check size={16}/> {trUi("Save profile")}</button>
             </div>
           </>}
         </>}
       </div>
       <div className="social-section">
-        <CardTitle icon={ListMusic} title="Playlists" subtitle="Only playlists you're allowed to view appear here"/>
-        <div className="social-playlist-grid">{profile?.playlists?.length?profile.playlists.map(p=><PlaylistTile key={p.id} entry={p} onOpen={loadPlaylist}/>):<div className="social-empty">No playlists to display.</div>}</div>
+        <CardTitle icon={ListMusic} title={trUi("Playlists")} subtitle={trUi("Only playlists you're allowed to view appear here")}/>
+        <div className="social-playlist-grid">{profile?.playlists?.length?profile.playlists.map(p=><PlaylistTile key={p.id} entry={p} onOpen={loadPlaylist}/>):<div className="social-empty">{trUi("No playlists to display.")}</div>}</div>
       </div>
     </div>}
     {tab==='playlist'&&<div className="social-playlist-details">
-      <button className="social-back" onClick={()=>{setTab('playlists');setCurrentId(null)}}><ArrowLeft size={17}/> All social playlists</button>
-      {!playlist&&<div className="social-loading">Loading playlist…</div>}
+      <button className="social-back" onClick={()=>{setTab('playlists');setCurrentId(null)}}><ArrowLeft size={17}/> {trUi("All social playlists")}</button>
+      {!playlist&&<div className="social-loading">{trUi("Loading playlist…")}</div>}
       {playlist&&<><div className="social-detailhero"><span className="social-playlist-icon"><ListMusic size={39}/></span>
         <div><div className="eyebrow">{playlist.playlist.kind==='blend'?'PRIVATE BLEND':playlist.playlist.visibility==='public'?'PUBLIC PLAYLIST':'PRIVATE PLAYLIST'}</div>
           <h2>{playlist.playlist.title}</h2><p>{playlist.playlist.description||'Music to share.'}</p><small>Created by @{playlist.playlist.owner} · {playlist.tracks.length} tracks</small></div>
-        <button className="social-primary" disabled={!playlist.tracks.length} onClick={()=>playTracks(playlist.tracks.map(t=>({...t,id:t.track_id})),0)}><Play size={18} fill="currentColor"/> Play all</button></div>
-        <div className="social-link-actions"><button className="social-outline" onClick={copyPlaylistLink}><Share2 size={16}/> Copy playlist link</button>{playlist.playlist.kind==='blend'&&<button className="social-outline" onClick={refreshBlend} disabled={busy}><RefreshCw size={16}/> Refresh blend from current shared favorites</button>}</div>
+        <button className="social-primary" disabled={!playlist.tracks.length} onClick={()=>playTracks(playlist.tracks.map(t=>({...t,id:t.track_id})),0)}><Play size={18} fill="currentColor"/> {trUi("Play all")}</button></div>
+        <div className="social-link-actions"><button className="social-outline" onClick={copyPlaylistLink}><Share2 size={16}/> {trUi("Copy playlist link")}</button>{playlist.playlist.kind==='blend'&&<button className="social-outline" onClick={refreshBlend} disabled={busy}><RefreshCw size={16}/> {trUi("Refresh blend from current shared favorites")}</button>}</div>
         <div className="social-columns">
-          <div className="social-card social-song-panel"><CardTitle icon={Music2} title="Tracks" subtitle="Contributors are credited on each addition"/>
+          <div className="social-card social-song-panel"><CardTitle icon={Music2} title={trUi("Tracks")} subtitle={trUi("Contributors are credited on each addition")}/>
             {playlist.tracks.map((t,index)=><div className="social-track" key={t.id}>
               <button className="social-track-play" aria-label={'Play '+t.title} onClick={()=>playTracks(playlist.tracks.map(s=>({...s,id:s.track_id})),index)}><Play size={16}/></button>
               <div><strong>{t.title}</strong><small>{t.artist||'Unknown artist'} · added by @{t.added_by}</small></div>
-              {onSave&&<button className="social-icon" title="Save on Android for offline playback" aria-label={'Download '+t.title} onClick={()=>onSave({...t,id:t.track_id})}><Upload size={16}/></button>}{canEdit&&playlist.playlist.kind!=='blend'&&<button className="social-icon" disabled={busy} aria-label={'Remove '+t.title} onClick={()=>deleteTrack(t.id)}><Trash2 size={16}/></button>}
+              {onSave&&<button className="social-icon" title={trUi("Save on Android for offline playback")} aria-label={'Download '+t.title} onClick={()=>onSave({...t,id:t.track_id})}><Upload size={16}/></button>}{canEdit&&playlist.playlist.kind!=='blend'&&<button className="social-icon" disabled={busy} aria-label={'Remove '+t.title} onClick={()=>deleteTrack(t.id)}><Trash2 size={16}/></button>}
             </div>)}
-            {playlist.tracks.length===0&&<p className="social-empty">No songs yet.</p>}
+            {playlist.tracks.length===0&&<p className="social-empty">{trUi("No songs yet.")}</p>}
             {canEdit&&playlist.playlist.kind!=='blend'&&<div className="social-addsong"><form className="social-inline" onSubmit={e=>{e.preventDefault();findTracks()}}>
-              <input aria-label="Find songs to add" placeholder="Search your library to add…" value={libraryQ} onChange={e=>setLibraryQ(e.target.value)} maxLength={100}/>
+              <input aria-label={trUi("Find songs to add")} placeholder={trUi("Search your library to add…")} value={libraryQ} onChange={e=>setLibraryQ(e.target.value)} maxLength={100}/>
               <button type="submit" className="social-outline" disabled={busy}><Search size={17}/></button></form>
-              {librarySongs.map(s=><div className="social-person" key={s.id}><div><strong>{s.title}</strong><small>{s.artist}</small></div><button className="social-outline" onClick={()=>addTrack(s)} disabled={busy}><Plus size={14}/> Add</button></div>)}
+              {librarySongs.map(s=><div className="social-person" key={s.id}><div><strong>{s.title}</strong><small>{s.artist}</small></div><button className="social-outline" onClick={()=>addTrack(s)} disabled={busy}><Plus size={14}/> {trUi("Add")}</button></div>)}
             </div>}
           </div>
           <div className="social-card">
-            <CardTitle icon={ShieldCheck} title="Sharing & collaborators" subtitle="Only invited friends can edit"/>
+            <CardTitle icon={ShieldCheck} title={trUi("Sharing & collaborators")} subtitle={trUi("Only invited friends can edit")}/>
             <div className="social-privacy"><span>{playlist.playlist.visibility==='public'?<Globe2 size={19}/>:<LockKeyhole size={19}/>}
               {playlist.playlist.visibility==='public'?'Public to signed-in users':'Private to owner and invited users'}</span></div>
             {owner&&<><div className="social-form">
-              <label>Playlist name<input maxLength={100} value={playlist.playlist.title} onChange={e=>setPlaylist(p=>({...p,playlist:{...p.playlist,title:e.target.value}}))}/></label>
-              <label>Description<textarea rows={2} maxLength={300} value={playlist.playlist.description} onChange={e=>setPlaylist(p=>({...p,playlist:{...p.playlist,description:e.target.value}}))}/></label>
-              {playlist.playlist.kind!=='blend'&&<label>Privacy<select value={visibility} onChange={e=>setVisibility(e.target.value)}>
-                <option value="private">Private (invited users only)</option><option value="public">Public (all signed-in users)</option></select></label>}
-              <button className="social-primary" disabled={busy} onClick={savePlaylist}><Check size={15}/> Save playlist</button>
+              <label>{trUi("Playlist name")}<input maxLength={100} value={playlist.playlist.title} onChange={e=>setPlaylist(p=>({...p,playlist:{...p.playlist,title:e.target.value}}))}/></label>
+              <label>{trUi("Description")}<textarea rows={2} maxLength={300} value={playlist.playlist.description} onChange={e=>setPlaylist(p=>({...p,playlist:{...p.playlist,description:e.target.value}}))}/></label>
+              {playlist.playlist.kind!=='blend'&&<label>{trUi("Privacy")}<select value={visibility} onChange={e=>setVisibility(e.target.value)}>
+                <option value="private">{trUi("Private (invited users only)")}</option><option value="public">{trUi("Public (all signed-in users)")}</option></select></label>}
+              <button className="social-primary" disabled={busy} onClick={savePlaylist}><Check size={15}/> {trUi("Save playlist")}</button>
             </div><div className="social-divider"/></>}
             {playlist.members?.map(m=><div className="social-person" key={m.username}>
               {avatar({username:m.username})}<div><strong>@{m.username}</strong><small>{m.can_edit?'Can edit':'Can listen'}</small></div>
               {owner&&playlist.playlist.kind!=='blend'&&<div className="social-member-actions">
                 <button className="social-outline" disabled={busy} onClick={()=>updateCollaborator(m.username,!m.can_edit)}><Settings2 size={14}/> {m.can_edit?'Set listen only':'Allow editing'}</button>
-                <button className="social-icon" title="Remove access" disabled={busy} onClick={()=>revoke(m.username)}><X size={16}/></button>
+                <button className="social-icon" title={trUi("Remove access")} disabled={busy} onClick={()=>revoke(m.username)}><X size={16}/></button>
               </div>}
             </div>)}
             {owner&&playlist.playlist.kind!=='blend'&&<form className="social-form" onSubmit={e=>{e.preventDefault();share()}}>
-              <label>Invite someone to this playlist<input list="jobbi-existing-friends" aria-label="Existing playlist invite username" maxLength={80} placeholder="Jobbi Music username" value={shareName} onChange={e=>setShareName(e.target.value)}/></label>
+              <label>{trUi("Invite someone to this playlist")}<input list="jobbi-existing-friends" aria-label={trUi("Existing playlist invite username")} maxLength={80} placeholder={trUi("Jobbi Music username")} value={shareName} onChange={e=>setShareName(e.target.value)}/></label>
               <datalist id="jobbi-existing-friends">{friends.map(f=><option key={f.username} value={f.username}>{f.display_name}</option>)}</datalist>
-              <label className="social-checkbox"><input type="checkbox" checked={shareEdit} onChange={e=>setShareEdit(e.target.checked)}/> Can add and remove songs</label>
-              <button className="social-outline" type="submit" disabled={busy||!shareName.trim()}><UserPlus size={16}/> Send invitation</button>
-              <p className="social-secondary">They'll receive an invitation under Friends → Playlist invitations. Access starts only after they accept.</p>
+              <label className="social-checkbox"><input type="checkbox" checked={shareEdit} onChange={e=>setShareEdit(e.target.checked)}/> {trUi("Can add and remove songs")}</label>
+              <button className="social-outline" type="submit" disabled={busy||!shareName.trim()}><UserPlus size={16}/> {trUi("Send invitation")}</button>
+              <p className="social-secondary">{trUi("They'll receive an invitation under Friends → Playlist invitations. Access starts only after they accept.")}</p>
             </form>}
             {owner&&!!playlist.pendingInvitations?.length&&<div className="social-pending-section">
-              <h3 className="social-subtitle">Pending invitations</h3>
+              <h3 className="social-subtitle">{trUi("Pending invitations")}</h3>
               {playlist.pendingInvitations.map(i=><div className="social-invitation" key={i.id}>
                 <div><strong>@{i.recipient}</strong><small>{i.can_edit?'Can edit':'Listen only'} · Waiting for response</small></div>
-                <button className="social-outline" disabled={busy} onClick={()=>cancelInvite(i.recipient)}><X size={15}/> Cancel</button>
+                <button className="social-outline" disabled={busy} onClick={()=>cancelInvite(i.recipient)}><X size={15}/> {trUi("Cancel")}</button>
               </div>)}
             </div>}
-            {owner&&<button className="social-danger" onClick={deletePlaylist} disabled={busy}><Trash2 size={16}/> Delete playlist</button>}
+            {owner&&<button className="social-danger" onClick={deletePlaylist} disabled={busy}><Trash2 size={16}/> {trUi("Delete playlist")}</button>}
           </div>
         </div>
       </>}

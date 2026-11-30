@@ -1,3 +1,4 @@
+import {useLanguage} from './i18n.jsx';
 import React,{useEffect,useRef,useMemo,useState} from 'react';
 import {cappedPosition,progressPercent} from './player-math.js';
 import {ArrowDown,ArrowDownToLine,ArrowUp,ChevronDown,Clock3,Disc3,Heart,ListMusic,Maximize2,Mic2,MoreHorizontal,Pause,Play,Plus,Repeat2,Share2,Shuffle,SkipBack,SkipForward,Volume2,Waves,X,Check} from 'lucide-react';
@@ -19,6 +20,7 @@ export default function NowPlaying({
   sleepMinutes=0,onSleepTimer,onFavorite,favorited,onAdd,onDownload,
   shuffle,repeat,onShuffle,onRepeat,onShare,onArtist,onAlbum
 }){
+  const {trUi}=useLanguage();
   const lines=lyrics?.lines||[];
   const lineIndex=useMemo(()=>activeLineAt(lines,position),[lines,position]);
   const lyricRefs=useRef([]);
@@ -38,28 +40,28 @@ export default function NowPlaying({
     lyricRefs.current[lineIndex]?.scrollIntoView({block:'center',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
   },[lineIndex,mode,track?.id]);
   if(!track)return null;
-  return <div className="immersive-player" role="dialog" aria-modal="true" aria-label="Now playing" tabIndex={-1} ref={dialog}>
+  return <div className="immersive-player" role="dialog" aria-modal="true" aria-label={trUi("Now playing")} tabIndex={-1} ref={dialog}>
     <div className="immersive-backdrop" style={artwork?{backgroundImage:`linear-gradient(160deg,rgba(21,15,27,.6),rgba(14,13,20,.93)),url("${artwork}")`}:{}}/>
     <div className="immersive-shell">
       <header className="immersive-top">
-        <button className="immersive-top-button" aria-label="Close now playing" onClick={onClose}><ChevronDown size={25}/></button>
-        <div className="immersive-heading"><span>NOW PLAYING</span><button className="immersive-album-link" onClick={onAlbum} title="See album songs">{track.album||'Jobbi Music'}</button></div>
-        <button className="immersive-top-button" aria-label="Track options" aria-expanded={menuOpen} onClick={()=>setMenuOpen(v=>!v)}><MoreHorizontal size={25}/></button>
+        <button className="immersive-top-button" aria-label={trUi("Close now playing")} onClick={onClose}><ChevronDown size={25}/></button>
+        <div className="immersive-heading"><span>{trUi("NOW PLAYING")}</span><button className="immersive-album-link" onClick={onAlbum} title={trUi("See album songs")}>{track.album||'Jobbi Music'}</button></div>
+        <button className="immersive-top-button" aria-label={trUi("Track options")} aria-expanded={menuOpen} onClick={()=>setMenuOpen(v=>!v)}><MoreHorizontal size={25}/></button>
       </header>
       {menuOpen&&<div className="immersive-actions-menu">
         <button onClick={()=>{onFavorite();setMenuOpen(false)}}><Heart size={18}/> {favorited?'Remove favorite':'Add to favorites'}</button>
-        <button onClick={()=>{onAdd();setMenuOpen(false)}}><Plus size={18}/> Add to playlist</button>
-        <button onClick={()=>{onPlayNext?.(track);setMenuOpen(false)}}><ListMusic size={18}/> Play next</button>
-        <button onClick={()=>{onAddToQueue?.(track);setMenuOpen(false)}}><ListMusic size={18}/> Add to queue</button>
-        <div className="immersive-sleep-options"><label htmlFor="immersive-sleep-timer"><Clock3 size={17}/> Sleep timer</label>
+        <button onClick={()=>{onAdd();setMenuOpen(false)}}><Plus size={18}/> {trUi("Add to playlist")}</button>
+        <button onClick={()=>{onPlayNext?.(track);setMenuOpen(false)}}><ListMusic size={18}/> {trUi("Play next")}</button>
+        <button onClick={()=>{onAddToQueue?.(track);setMenuOpen(false)}}><ListMusic size={18}/> {trUi("Add to queue")}</button>
+        <div className="immersive-sleep-options"><label htmlFor="immersive-sleep-timer"><Clock3 size={17}/> {trUi("Sleep timer")}</label>
           <select id="immersive-sleep-timer" value={sleepMinutes} onChange={event=>onSleepTimer?.(Number(event.target.value))}>
-            <option value={0}>Off</option><option value={15}>15 minutes</option>
-            <option value={30}>30 minutes</option><option value={45}>45 minutes</option>
-            <option value={60}>1 hour</option>
+            <option value={0}>{trUi("Off")}</option><option value={15}>{trUi("15 minutes")}</option>
+            <option value={30}>{trUi("30 minutes")}</option><option value={45}>{trUi("45 minutes")}</option>
+            <option value={60}>{trUi("1 hour")}</option>
           </select>
         </div>
-        {onDownload&&<button onClick={()=>{onDownload();setMenuOpen(false)}}><ArrowDownToLine size={18}/> Save offline</button>}
-        <button onClick={()=>{onShare();setMenuOpen(false)}}><Share2 size={18}/> Copy track details</button>
+        {onDownload&&<button onClick={()=>{onDownload();setMenuOpen(false)}}><ArrowDownToLine size={18}/> {trUi("Save offline")}</button>}
+        <button onClick={()=>{onShare();setMenuOpen(false)}}><Share2 size={18}/> {trUi("Copy track details")}</button>
       </div>}
       <div className="immersive-grid">
         <section className="immersive-art-area">
@@ -68,39 +70,39 @@ export default function NowPlaying({
             <div className="immersive-art-glow"/>
           </div>
           <div className="immersive-track-head">
-            <div className="immersive-title"><h2 title={track.title}>{track.title||'Unknown track'}</h2><button className="immersive-artist-link" title="More songs by this artist" onClick={onArtist}>{track.artist||'Unknown artist'}</button></div>
+            <div className="immersive-title"><h2 title={track.title}>{track.title||'Unknown track'}</h2><button className="immersive-artist-link" title={trUi("More songs by this artist")} onClick={onArtist}>{track.artist||'Unknown artist'}</button></div>
             <button className={`immersive-like ${favorited?'hearted':''}`} aria-label={favorited?'Remove favorite':'Add favorite'} onClick={onFavorite}><Heart size={24} fill={favorited?'currentColor':'none'}/></button>
           </div>
-          <div className="immersive-seek"><input aria-label="Seek in song" type="range" min="0" max={Math.max(length,1)} step=".1" value={cappedPosition(position,length)} style={{'--seek-progress':progressPercent(position,length)+'%'}} disabled={!length} onChange={e=>onSeek(Number(e.target.value))}/><div><span>{duration(position)}</span><span>-{duration(Math.max(0,length-position))}</span></div></div>
+          <div className="immersive-seek"><input aria-label={trUi("Seek in song")} type="range" min="0" max={Math.max(length,1)} step=".1" value={cappedPosition(position,length)} style={{'--seek-progress':progressPercent(position,length)+'%'}} disabled={!length} onChange={e=>onSeek(Number(e.target.value))}/><div><span>{duration(position)}</span><span>-{duration(Math.max(0,length-position))}</span></div></div>
           <div className="immersive-controls">
-            <button className={shuffle?'active':''} onClick={onShuffle} title="Shuffle" aria-label="Shuffle"><Shuffle size={19}/></button>
-            <button onClick={onPrev} title="Previous" aria-label="Previous song"><SkipBack size={31} fill="currentColor"/></button>
+            <button className={shuffle?'active':''} onClick={onShuffle} title={trUi("Shuffle")} aria-label={trUi("Shuffle")}><Shuffle size={19}/></button>
+            <button onClick={onPrev} title={trUi("Previous")} aria-label={trUi("Previous song")}><SkipBack size={31} fill="currentColor"/></button>
             <button className="immersive-main-play" onClick={onToggle} title={playing?'Pause':'Play'} aria-label={playing?'Pause':'Play'}>{playing?<Pause size={31} fill="currentColor"/>:<Play size={31} fill="currentColor"/>}</button>
-            <button onClick={onNext} title="Next" aria-label="Next song"><SkipForward size={31} fill="currentColor"/></button>
-            <button className={repeat?'active':''} onClick={onRepeat} title="Repeat" aria-label="Repeat"><Repeat2 size={20}/></button>
+            <button onClick={onNext} title={trUi("Next")} aria-label={trUi("Next song")}><SkipForward size={31} fill="currentColor"/></button>
+            <button className={repeat?'active':''} onClick={onRepeat} title={trUi("Repeat")} aria-label={trUi("Repeat")}><Repeat2 size={20}/></button>
           </div>
           <div className="immersive-bottom-actions">
-            <button onClick={()=>setMode('lyrics')} className={mode==='lyrics'?'selected':''} aria-label="Show lyrics"><Mic2 size={21}/><span>Lyrics</span></button>
-            <button onClick={()=>setMode('artwork')} className={mode==='artwork'?'selected':''} aria-label="Show artwork"><Disc3 size={21}/><span>Artwork</span></button>
-            <button onClick={()=>setMode('queue')} className={mode==='queue'?'selected':''} aria-label="Show queue"><ListMusic size={21}/><span>Queue</span></button>
+            <button onClick={()=>setMode('lyrics')} className={mode==='lyrics'?'selected':''} aria-label={trUi("Show lyrics")}><Mic2 size={21}/><span>{trUi("Lyrics")}</span></button>
+            <button onClick={()=>setMode('artwork')} className={mode==='artwork'?'selected':''} aria-label={trUi("Show artwork")}><Disc3 size={21}/><span>{trUi("Artwork")}</span></button>
+            <button onClick={()=>setMode('queue')} className={mode==='queue'?'selected':''} aria-label={trUi("Show queue")}><ListMusic size={21}/><span>{trUi("Queue")}</span></button>
           </div>
         </section>
         <section className={`immersive-detail ${mode==='artwork'?'immersive-detail-artwork':''}`}>
           {mode==='lyrics'?<div className="immersive-lyrics">
-            <div className="immersive-detail-label"><Mic2 size={17}/> LYRICS <span>{lyrics?.synced?'LIVE SYNC':'SCROLL TO READ'}</span></div>
-            {lyricsLoading?<div className="immersive-lyrics-empty">Finding lyrics for this song…</div>:
-              lyrics?.available?<div className={`immersive-lyrics-scroll ${lyrics.synced?'sync':''}`} aria-label="Song lyrics">
+            <div className="immersive-detail-label"><Mic2 size={17}/> {trUi("LYRICS")} <span>{lyrics?.synced?'LIVE SYNC':'SCROLL TO READ'}</span></div>
+            {lyricsLoading?<div className="immersive-lyrics-empty">{trUi("Finding lyrics for this song…")}</div>:
+              lyrics?.available?<div className={`immersive-lyrics-scroll ${lyrics.synced?'sync':''}`} aria-label={trUi("Song lyrics")}>
                 {lines.map((line,i)=><button key={i} ref={el=>lyricRefs.current[i]=el}
                   className={`immersive-lyric-line ${lyrics.synced&&i===lineIndex?'active':''} ${lyrics.synced&&i<lineIndex?'past':''}`}
                   onClick={()=>line.at!==null&&onSeek(line.at/1000)} title={line.at!==null?'Jump to this line':undefined}>{line.text||'♪'}</button>)}
                 <div className="immersive-lyrics-end">♪</div>
               </div>:
-              <div className="immersive-lyrics-empty"><Mic2 size={40}/><h3>No lyrics available yet</h3><p>Navidrome can read embedded lyrics and matching .lrc files beside music tracks. If lyrics aren't indexed yet, refresh the library after adding them.</p></div>}
-            <div className="immersive-lyrics-foot">Lyrics supplied by your private Navidrome library</div>
+              <div className="immersive-lyrics-empty"><Mic2 size={40}/><h3>{trUi("No lyrics available yet")}</h3><p>{trUi("Navidrome can read embedded lyrics and matching .lrc files beside music tracks. If lyrics aren't indexed yet, refresh the library after adding them.")}</p></div>}
+            <div className="immersive-lyrics-foot">{trUi("Lyrics supplied by your private Navidrome library")}</div>
           </div>:mode==='queue'?<div className="immersive-queue">
-            <div className="immersive-detail-label"><ListMusic size={17}/> UP NEXT <span>{Math.max(0,queue.length-currentIndex-1)} UPCOMING</span></div>
+            <div className="immersive-detail-label"><ListMusic size={17}/> {trUi("UP NEXT")} <span>{Math.max(0,queue.length-currentIndex-1)} UPCOMING</span></div>
             <div className="immersive-queue-toolbar"><span>{queue.length} tracks · songs added manually play in order</span>
-              <button type="button" onClick={onClear} disabled={currentIndex>=queue.length-1}>Clear upcoming</button>
+              <button type="button" onClick={onClear} disabled={currentIndex>=queue.length-1}>{trUi("Clear upcoming")}</button>
             </div>
             <div className="immersive-queue-items">{queue.map((item,i)=><div key={item.id+'-'+i}
               className={'immersive-queue-row '+(i===currentIndex?'current':'')}>
@@ -119,7 +121,7 @@ export default function NowPlaying({
                   onClick={()=>onRemove?.(i)}><X size={16}/></button>
               </div>}
             </div>)}</div>
-          </div>:<div className="immersive-art-caption"><Waves size={46}/><h3>Every note, your way.</h3><p>Beautiful music, from your personal collection.</p></div>}
+          </div>:<div className="immersive-art-caption"><Waves size={46}/><h3>{trUi("Every note, your way.")}</h3><p>{trUi("Beautiful music, from your personal collection.")}</p></div>}
         </section>
       </div>
     </div>

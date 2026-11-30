@@ -1,3 +1,4 @@
+import {useLanguage} from './i18n.jsx';
 import React,{useState} from 'react';
 import {Heart,UsersRound,Globe2,Lock,Search,ImagePlus,LoaderCircle} from 'lucide-react';
 
@@ -7,6 +8,7 @@ export default function PlaylistTools({
   detail,playlistId,isPlaylist,api,onUpdate,onSocial,onFavoriteAll,
   onArtwork,onError,search,onSearch,viewer,disabled=false
 }){
+  const {trUi}=useLanguage();
   const [busy,setBusy]=useState('');
   const work=async(label,fn)=>{
     setBusy(label);
@@ -43,8 +45,8 @@ export default function PlaylistTools({
         <button type="button" className="playlist-tool-button" disabled={!!busy||disabled||!(detail?.entry||[]).length} onClick={()=>work('all',onFavoriteAll)}>{busy==='all'?<LoaderCircle size={16}/>:<Heart size={16}/>} Heart all songs</button>
       </div>
       {!canEdit&&<p className="playlist-tools-note">Only the playlist owner ({owner}) can change visibility.</p>}
-      <p className="playlist-tools-note">Invitations open a collaborative Jobbi Music copy. Changes in that copy do not change your original Navidrome playlist.</p>
-      <label className="playlist-find"><Search size={17}/><input aria-label="Find a song in this playlist" type="search" placeholder="Find a song within this playlist…" value={search} onChange={e=>onSearch(e.target.value)}/>{search&&<button type="button" onClick={()=>onSearch('')}>Clear</button>}</label>
+      <p className="playlist-tools-note">{trUi("Invitations open a collaborative Jobbi Music copy. Changes in that copy do not change your original Navidrome playlist.")}</p>
+      <label className="playlist-find"><Search size={17}/><input aria-label={trUi("Find a song in this playlist")} type="search" placeholder={trUi("Find a song within this playlist…")} value={search} onChange={e=>onSearch(e.target.value)}/>{search&&<button type="button" onClick={()=>onSearch('')}>{trUi("Clear")}</button>}</label>
     </>}
     <label className="playlist-tool-button artwork-upload"><ImagePlus size={16}/> Upload {isPlaylist?'playlist':'album'} picture
       <input type="file" accept="image/*,.heic,.heif" disabled={!!busy} onChange={e=>{
