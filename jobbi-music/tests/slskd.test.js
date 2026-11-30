@@ -80,3 +80,21 @@ test('slskd login status is distinct from transport connectivity',async()=>{
     assert.equal(x.serverConnected,true);assert.equal(x.serverLoggedIn,false);
   });
 });
+
+test('incremental files from the same peer are retained even after completion',async()=>{
+  let count=0;
+  await mockSlskd((req,res)=>{
+    if(req.method==='POST')return json(res,{id:'00000000-0000-0000-0000-000000000234',isComplete:true});
+    if(req.method==='DELETE'){res.writeHead(204);return res.end()}
+    if(req.url.endsWith('/responses')){
+      count++;
+      return json(res,[{username:'peer',files:[{filename:'Kino '+count+'.flac',size:23000000}]}]);
+    }
+    return json(res,{isComplete:true,responses:[]});
+  },async url=>{
+    const x=await searchSlskd({url,key:'test-key',query:'Kino'});
+    assert.equal(x.peerCount,1);
+    assert.equal(x.total,3);
+    assert.equal(x.diagnostics.searchCompleted,true);
+  });
+});

@@ -71,7 +71,8 @@ export async function searchSlskd({url,key,query,searchTimeoutMs=22000,onProgres
     if(typeof name!=='string'||!name)return;
     const old=responses.get(name);
     const files=new Map();
-    for(const f of [...(old?.files||[]),...(first(peer.files,peer.fileList,peer.items,peer.results,[])||[])]){
+    const batch=first(peer.files,peer.fileList,peer.items,peer.results,[]);
+    for(const f of [...(old?.files||[]),...(Array.isArray(batch)?batch:[])]){
       const filename=first(f.filename,f.fileName,f.name,f.path);if(typeof filename==='string')files.set(filename,f);
     }
     responses.set(name,{...old,...peer,username:name,files:[...files.values()]});
@@ -101,7 +102,7 @@ export async function searchSlskd({url,key,query,searchTimeoutMs=22000,onProgres
       }
       onProgress?.({attempts,peers:responses.size});
       // Older slskd versions can finalize a search before all peer responses
-      // are flushed to the API database. Allow two extra polls if empty.
+      // are flushed to the API database. Allow two extra polls even when some peers have already responded.
       if(complete(state)){
         if(++completePasses>=3)break;
       }

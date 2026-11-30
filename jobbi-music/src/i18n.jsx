@@ -447,7 +447,31 @@ const ES={
   "Only invited friends can edit": "Solo los amigos invitados pueden editar",
   "Remove access": "Quitar acceso",
   "Existing playlist invite username": "Usuario para invitar a lista existente",
-  "Jobbi Music username": "Usuario de Jobbi Music"
+  "Jobbi Music username": "Usuario de Jobbi Music",
+  "Public": "Pública",
+  "Private": "Privada",
+  "Invite collaborators": "Invitar colaboradores",
+  "Heart all songs": "Marcar todas como favoritas",
+  "Public · Make private": "Pública · Hacer privada",
+  "Private · Make public": "Privada · Hacer pública",
+  "Change playlist visibility": "Cambiar visibilidad de lista",
+  "Only the playlist owner can change visibility": "Solo el propietario puede cambiar la visibilidad",
+  "Upload playlist picture": "Subir imagen de lista",
+  "Upload album picture": "Subir portada del álbum",
+  "Download exporter v1.3.0": "Descargar exportador v1.3.0",
+  "Read setup guide": "Leer guía de configuración",
+  "Choose export (JSON, CSV, TSV)": "Elegir exportación (JSON, CSV, TSV)",
+  "Step 1 — Install a userscript manager": "Paso 1 — Instala un gestor de scripts",
+  "Step 2 — Install the Jobbi exporter": "Paso 2 — Instala el exportador Jobbi",
+  "Step 3 — Export your playlists": "Paso 3 — Exporta tus listas",
+  "Step 4 — Upload the JSON here": "Paso 4 — Sube el JSON aquí",
+  "Install Violentmonkey or Tampermonkey in a desktop browser. The Jobbi exporter is a userscript, not a separate browser extension.": "Instala Violentmonkey o Tampermonkey en un navegador de escritorio. El exportador Jobbi es un script, no una extensión independiente.",
+  "Download the exporter below, open the downloaded .user.js file in your userscript manager, and confirm installation.": "Descarga el exportador, abre el archivo .user.js en el gestor de scripts y confirma la instalación.",
+  "Open Spotify or Apple Music in that browser, sign in there, open each playlist, and use the exporter to capture it. Mark Liked/Favorite Songs as Favorites. Select Download all as JSON.": "Abre Spotify o Apple Music en ese navegador, inicia sesión allí, abre cada lista y captúrala con el exportador. Marca las canciones favoritas como Favoritos. Selecciona Descargar todo como JSON.",
+  "Check the track counts, then choose the exported file below. No passwords, cookies or audio are included in the export.": "Comprueba el número de pistas y elige el archivo exportado abajo. La exportación no contiene contraseñas, cookies ni audio.",
+  "I have permission to obtain and store recordings that I queue on the NAS.": "Tengo permiso para obtener y almacenar las grabaciones que pongo en cola en el servidor.",
+  "One JSON file can contain many playlists plus Favorites. A regular CSV/TSV export still works as one playlist. Your NAS stores the uploaded JSON and progress, even if this tab closes.": "Un JSON puede contener varias listas y favoritos. Un CSV/TSV normal funciona como una lista. El servidor guarda el JSON y el progreso aunque cierres esta pestaña.",
+  "Matching your existing library never needs this authorization. Jobbi Music no longer limits search requests. NAS storage safety checks and source availability still apply. Provider subscriptions do not grant rights to copy their protected recordings.": "Las coincidencias con tu biblioteca no requieren esta autorización. Se mantienen las comprobaciones de almacenamiento y disponibilidad de fuentes. Las suscripciones no conceden derechos para copiar grabaciones protegidas."
 };
 const LanguageContext=createContext({language:'en',setLanguage:()=>{},trUi:x=>x});
 export function LanguageProvider({children}){const [language,setLanguage]=useState(()=>{try{return localStorage.getItem('jobbi-web-language')==='es'?'es':'en'}catch{return 'en'}});useEffect(()=>{document.documentElement.lang=language;try{localStorage.setItem('jobbi-web-language',language)}catch{}},[language]);return <LanguageContext.Provider value={{language,setLanguage,trUi:x=>language==='es'&&Object.prototype.hasOwnProperty.call(ES,x)?ES[x]:x}}>{children}</LanguageContext.Provider>}

@@ -493,15 +493,18 @@ export default function PlaylistTransfer({api,onLibrary,user}){
     <div className="transfer-grid">
       <div className="transfer-card">
         <h2><FileUp size={20}/> {trUi("Export from your music provider")}</h2>
-        <p>On your computer, install the free Jobbi browser userscript in a userscript manager.
-          Open each Spotify or Apple Music playlist, capture it, then export one combined JSON file.
-          Mark Liked Songs or Favorite Songs as Favorites in the exporter.</p>
+        <ol className="transfer-help">
+          <li><strong>{trUi("Step 1 — Install a userscript manager")}</strong><p>{trUi("Install Violentmonkey or Tampermonkey in a desktop browser. The Jobbi exporter is a userscript, not a separate browser extension.")}</p><a href="https://violentmonkey.github.io/" target="_blank" rel="noopener noreferrer">Violentmonkey</a> · <a href="https://www.tampermonkey.net/" target="_blank" rel="noopener noreferrer">Tampermonkey</a></li>
+          <li><strong>{trUi("Step 2 — Install the Jobbi exporter")}</strong><p>{trUi("Download the exporter below, open the downloaded .user.js file in your userscript manager, and confirm installation.")}</p></li>
+          <li><strong>{trUi("Step 3 — Export your playlists")}</strong><p>{trUi("Open Spotify or Apple Music in that browser, sign in there, open each playlist, and use the exporter to capture it. Mark Liked/Favorite Songs as Favorites. Select Download all as JSON.")}</p></li>
+          <li><strong>{trUi("Step 4 — Upload the JSON here")}</strong><p>{trUi("Check the track counts, then choose the exported file below. No passwords, cookies or audio are included in the export.")}</p></li>
+        </ol>
         <div className="playlist-tools-row">
           <a className="playlist-tool-button" href="/tools/jobbi-collection-export.user.js" download="jobbi-collection-export.user.js">
-            <Download size={16}/> Download exporter v1.3.0
+            <Download size={16}/> {trUi("Download exporter v1.3.0")}
           </a>
           <a className="playlist-tool-button" href="https://github.com/b3njaram/navidrome/blob/main/jobbi-music/tools/README.md" target="_blank" rel="noopener noreferrer">
-            Read setup guide
+            {trUi("Read setup guide")}
           </a>
         </div>
         <p className="transfer-help">{trUi("After installing the script in a desktop browser, choose your source:")}</p>
@@ -516,20 +519,16 @@ export default function PlaylistTransfer({api,onLibrary,user}){
       </div>
       <div className="transfer-card">
         <h2><ShieldCheck size={20}/> {trUi("Upload your collection file")}</h2>
-        <p>One JSON file can contain many playlists plus Favorites.
-          A regular CSV/TSV export still works as one playlist.
-          Your NAS stores the uploaded JSON and progress, even if this tab closes.</p>
-        <label className="playlist-tool-button transfer-file">Choose export (JSON, CSV, TSV)
+        <p>{trUi("One JSON file can contain many playlists plus Favorites. A regular CSV/TSV export still works as one playlist. Your NAS stores the uploaded JSON and progress, even if this tab closes.")}</p>
+        <label className="playlist-tool-button transfer-file">{trUi("Choose export (JSON, CSV, TSV)")}
           <input type="file" aria-label={trUi("Upload Spotify or Apple Music collection export")}
             accept=".json,.csv,.tsv,.txt,application/json,text/csv,text/plain"
             onChange={e=>{load(e.currentTarget.files?.[0]);e.currentTarget.value=''}}/>
         </label>
         <label className="transfer-checkbox"><input type="checkbox" checked={authorized}
             onChange={e=>setAuthorized(e.target.checked)}/>
-          I have permission to obtain and store recordings that I queue on the NAS.</label>
-        <p className="transfer-help">Matching your existing library never needs this authorization.
-          Jobbi Music no longer limits search requests. NAS storage safety checks and source availability still apply.
-          Provider subscriptions do not grant rights to copy their protected recordings.</p>
+          {trUi("I have permission to obtain and store recordings that I queue on the NAS.")}</label>
+        <p className="transfer-help">{trUi("Matching your existing library never needs this authorization. Jobbi Music no longer limits search requests. NAS storage safety checks and source availability still apply. Provider subscriptions do not grant rights to copy their protected recordings.")}</p>
       </div>
     </div>
     {error&&<p className="inline-error" role="alert">{error}</p>}

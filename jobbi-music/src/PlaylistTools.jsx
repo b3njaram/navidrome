@@ -23,10 +23,10 @@ export default function PlaylistTools({
         <button type="button" className="playlist-tool-button" disabled={!!busy||disabled} onClick={()=>work('share',async()=>{
           const out=await api('/api/social/playlists/import',{method:'POST',body:JSON.stringify({navidromePlaylistId:playlistId,visibility:'private'})});
           onSocial(out.id);
-        })}>{busy==='share'?<LoaderCircle size={16}/>:<UsersRound size={16}/>} Invite collaborators</button>
+        })}>{busy==='share'?<LoaderCircle size={16}/>:<UsersRound size={16}/>} {trUi("Invite collaborators")}</button>
         <button type="button" role="switch" aria-checked={visibility}
-          aria-label={visibility?'Public · Make private':'Private · Make public'}
-          title={canEdit?'Change playlist visibility':'Only the playlist owner can change visibility'}
+          aria-label={trUi(visibility?'Public · Make private':'Private · Make public')}
+          title={trUi(canEdit?'Change playlist visibility':'Only the playlist owner can change visibility')}
           className="playlist-tool-button playlist-visibility-switch"
           disabled={!!busy||disabled||!canEdit}
           onClick={()=>work('privacy',async()=>{
@@ -39,16 +39,16 @@ export default function PlaylistTools({
             onUpdate(out.playlist);
           })}>
           {visibility?<Globe2 size={16}/>:<Lock size={16}/>}
-          <span>{visibility?'Public':'Private'}</span>
+          <span>{trUi(visibility?'Public':'Private')}</span>
           <span className={'playlist-switch-track'+(visibility?' is-on':'')} aria-hidden="true"><span/></span>
         </button>
-        <button type="button" className="playlist-tool-button" disabled={!!busy||disabled||!(detail?.entry||[]).length} onClick={()=>work('all',onFavoriteAll)}>{busy==='all'?<LoaderCircle size={16}/>:<Heart size={16}/>} Heart all songs</button>
+        <button type="button" className="playlist-tool-button" disabled={!!busy||disabled||!(detail?.entry||[]).length} onClick={()=>work('all',onFavoriteAll)}>{busy==='all'?<LoaderCircle size={16}/>:<Heart size={16}/>} {trUi("Heart all songs")}</button>
       </div>
       {!canEdit&&<p className="playlist-tools-note">Only the playlist owner ({owner}) can change visibility.</p>}
       <p className="playlist-tools-note">{trUi("Invitations open a collaborative Jobbi Music copy. Changes in that copy do not change your original Navidrome playlist.")}</p>
       <label className="playlist-find"><Search size={17}/><input aria-label={trUi("Find a song in this playlist")} type="search" placeholder={trUi("Find a song within this playlist…")} value={search} onChange={e=>onSearch(e.target.value)}/>{search&&<button type="button" onClick={()=>onSearch('')}>{trUi("Clear")}</button>}</label>
     </>}
-    <label className="playlist-tool-button artwork-upload"><ImagePlus size={16}/> Upload {isPlaylist?'playlist':'album'} picture
+    <label className="playlist-tool-button artwork-upload"><ImagePlus size={16}/> {trUi(isPlaylist?'Upload playlist picture':'Upload album picture')}
       <input type="file" accept="image/*,.heic,.heif" disabled={!!busy} onChange={e=>{
         const file=e.currentTarget.files?.[0];
         if(!file)return;
